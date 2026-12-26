@@ -581,7 +581,7 @@ const APPVER='20261226-2219';
   try{
     if(!/^https?:/.test(location.protocol)) return;
     const t=await fetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'}).then(r=>r.text());
-    const m=/const APPVER='20261226-2219']+)'/.exec(t);
+    const m=/const APPVER='([^']+)'/.exec(t);
     if(m&&m[1]!==APPVER){
       if(sessionStorage.getItem('stol:upd')===m[1]) return;
       sessionStorage.setItem('stol:upd',m[1]);
