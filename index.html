@@ -20,7 +20,7 @@
   --radius-lg:var(--radius); --radius-xl:calc(var(--radius)*1.4);
   --chip:oklch(0.828 0.189 84.429);          /* chart-4: żetony */
   --ok:oklch(0.696 0.17 162.48);
-  --thick:18vh; --len:64vh; --wlen:68vw; --slotw:13px; --tgt:10;
+  --thick:20.5vh; --len:58vh; --wlen:68vw; --slotw:13px; --tgt:10;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--background);color:var(--foreground);
@@ -123,7 +123,7 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 .seat[data-pos="right"]{width:var(--len);height:var(--thick);
   left:calc(100% - var(--thick)/2 - var(--len)/2 - 10px);top:calc(50% - var(--thick)/2);transform:rotate(-90deg)}
 .seat[data-pos="left"],.seat[data-pos="right"]{--slotw:6px}
-.seat[data-pos="left"] .tcard .y,.seat[data-pos="right"] .tcard .y{font-size:clamp(9px,1.25vh,12px)}
+.seat[data-pos="left"] .tcard .y,.seat[data-pos="right"] .tcard .y{font-size:clamp(10px,1.5vh,14px)}
 .seat[data-pos="left"] .tcard .t,.seat[data-pos="right"] .tcard .t{display:none}
 
 .seat-head{display:flex;align-items:center;gap:10px;flex:0 0 auto}
@@ -177,8 +177,8 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 .ghost.gchip{background:none;border:none;box-shadow:none}
 .ghost.gchip svg{width:100%;height:100%;display:block}
 .okbtn{margin-left:6px}
-.tcard .y{font-weight:700;font-size:clamp(11px,1.9vh,17px);line-height:1;font-variant-numeric:tabular-nums}
-.tcard .t{font-size:9.5px;color:oklch(0.556 0 0);line-height:1.15;text-align:center;margin-top:2px;
+.tcard .y{font-weight:700;font-size:clamp(12px,2.2vh,20px);line-height:1;font-variant-numeric:tabular-nums}
+.tcard .t{font-size:10.5px;color:oklch(0.556 0 0);line-height:1.15;text-align:center;margin-top:2px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ---------- ŚRODEK ---------- */
@@ -267,6 +267,15 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 .rankrow .pt{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 .rankrow .sub{font-size:12.5px;color:var(--muted-foreground);margin-left:8px;font-weight:400}
 .rankempty{font-size:14px;color:var(--muted-foreground);padding:8px 0}
+.zoomdlg{width:auto;min-width:300px;text-align:center;display:flex;flex-direction:column;
+  align-items:center;gap:16px;padding:26px}
+.zoomdlg .revcard{width:230px}
+.zoommeta{font-size:15px;color:var(--muted-foreground);line-height:1.5;max-width:30ch}
+.zoommeta .own{display:inline-flex;align-items:center;gap:8px;margin-top:4px;
+  padding:6px 13px;border:1px solid var(--border);border-radius:999px;color:var(--foreground);font-size:14px}
+.zoommeta .own .pav{width:24px;height:24px}
+.zoommeta .own .pav svg{width:14px;height:14px}
+.tcard:not(.ghostslot):not(.down){cursor:zoom-in}
 .turndlg{width:auto;min-width:300px;text-align:center;padding:26px 34px}
 .turndlg .pav{width:54px;height:54px;margin:0 auto 12px}
 .turndlg .pav svg{width:30px;height:30px}
@@ -461,6 +470,12 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   <button id="rankclose" class="btn btn-outline btn-sm" style="margin-top:16px">Zamknij</button>
 </div></div>
 
+<div id="zoompop" class="ovl"><div class="dlg zoomdlg">
+  <div class="revcard" id="zoomcard"></div>
+  <div class="zoommeta" id="zoommeta"></div>
+  <button id="zoomclose" class="btn btn-outline btn-sm">Zamknij</button>
+</div></div>
+
 <div id="turnpop" class="ovl"><div class="dlg turndlg" id="turnpopc"></div></div>
 
 <div id="revpop" class="ovl"><div class="dlg revdlg">
@@ -489,7 +504,7 @@ function nextTurn(){
   const o=turnOrder(), k=o.indexOf(S.turn);
   return o[(k+1)%o.length];
 }
-const S={phase:'setup',players:[],turn:0,deck:[],current:null,place:null,bets:[],queue:[],fresh:null,target:10,pile:40,src:'deck',inorder:true,idx:0,plurl:'',playing:false};
+const S={phase:'setup',players:[],turn:0,deck:[],current:null,place:null,bets:[],queue:[],fresh:null,discard:[],target:10,pile:40,src:'deck',inorder:true,idx:0,plurl:'',playing:false};
 
 
 
@@ -896,7 +911,7 @@ $('#whoRand').onclick=()=>{
 function draw(){
   if(S.src==='spotify') return fromSpotify();
   if(S.inorder?S.idx>=S.deck.length:!S.deck.length){say('Talia się skończyła.');return;}
-  S.current=S.inorder?S.deck[S.idx++]:S.deck.pop();
+  S.current=S.inorder?S.deck[S.idx++]:S.deck.pop(); if(S.current) S.current.drawnBy=S.turn;
   S.place=null; S.bets=[]; S.queue=[]; S.playing=true; S.phase='placing';
   $('#deck').classList.remove('flipped'); render();
   say('Leci utwór. '+S.players[S.turn].name+': przeciągnij kartę na swoją planszę. Możesz ją przekładać do woli.');
@@ -927,6 +942,7 @@ function reveal(){
   S.outcome={ok:ok,winner:null,returned:[]};
   const m=[];
   if(ok){
+    S.current.wonBy=S.turn;
     p.tl.splice(S.place,0,S.current);
     S.bets.forEach(b=>{ if(b.slot>S.place) b.slot++; });   // żetony zostają w swoich szczelinach
     S.outcome.winner=S.turn;
@@ -936,12 +952,13 @@ function reveal(){
     S.bets.filter(b=>!good.includes(b)).forEach(b=>m.push('– '+S.players[b.p].name+' obstawiła źle.'));
   } else if(good.length){
     const w=good[0], q=S.players[w.p];
-    S.outcome.winner=w.p;
+    S.outcome.winner=w.p; S.current.wonBy=w.p;
     q.tl.push(S.current); q.tl.sort((a,b)=>a.year-b.year);
     m.push('✗ '+p.name+' spudłowała.');
     m.push('★ '+q.name+' obstawiła dobrze — karta przechodzi na jej planszę.');
     good.slice(1).forEach(b=>m.push('★ '+S.players[b.p].name+' też trafiła, ale pierwsza była '+q.name+'.'));
   } else {
+    S.discard.push(S.current);
     m.push('✗ '+p.name+' spudłowała. Nikt nie obstawił poprawnie — karta przepada.');
   }
   S.outcome.returned.forEach(i=>{ if(S.pile>0){S.players[i].tokens++; S.pile--;} });
@@ -1112,7 +1129,7 @@ const SAVEKEY='stol:save', HISTKEY='stol:history';
 function pts(p){ return p.tl.length + p.tokens*0.5 + (p.won?5:0); }
 function snapshot(){
   return {t:Date.now(), gid:window.GID||'', target:S.target, pile:S.pile, turn:S.turn,
-    idx:S.idx, inorder:S.inorder, src:S.src, deck:S.deck,
+    idx:S.idx, inorder:S.inorder, src:S.src, deck:S.deck, discard:S.discard,
     players:S.players.map(p=>({name:p.name,tokens:p.tokens,tl:p.tl,won:p.won,av:p.av}))};
 }
 function saveGame(quiet){
@@ -1126,7 +1143,7 @@ function loadGame(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(SAVEKEY)||'null'); }catch(e){}
   if(!d){ menuInfo('Nie ma żadnego zapisu.'); return; }
   S.target=d.target; S.pile=d.pile; S.turn=d.turn; S.idx=d.idx;
-  S.inorder=d.inorder; S.src=d.src; S.deck=d.deck;
+  S.inorder=d.inorder; S.src=d.src; S.deck=d.deck; S.discard=d.discard||[];
   S.players=d.players.map(p=>({name:p.name,tokens:p.tokens,tl:p.tl||[],won:!!p.won,av:p.av}));
   // wracamy na początek przerwanej rundy, nie w jej środek
   S.current=null; S.place=null; S.bets=[]; S.queue=[]; S.outcome=null; S.fresh=null; S.playing=false;
@@ -1193,6 +1210,40 @@ $('#rankpop').addEventListener('click',e=>{
   const t=e.target.closest('[data-rt]'); if(t){ RANKTAB=t.dataset.rt; rankBody(); }
 });
 $('#rankclose').onclick=()=>$('#rankpop').classList.remove('on');
+
+
+/* ---------- powiekszenie karty (podwojne dotkniecie) ---------- */
+function kto(i){
+  if(i==null||!S.players[i]) return '';
+  const p=S.players[i];
+  return '<span class="own"><span class="pav">'+avSVG(p.av||{a:0,h:i%8})+'</span>'+esc(p.name)+'</span>';
+}
+function zoomCard(c){
+  if(!c) return;
+  $('#zoomcard').innerHTML='<div class="yr">'+c.year+'</div><div class="ti">'+esc(c.title)+
+    '</div><div class="ar">'+esc(c.artist||'')+'</div>';
+  let m='';
+  if(c.drawnBy!=null&&c.wonBy!=null&&c.drawnBy!==c.wonBy)
+    m='Wylosowana dla: '+kto(c.drawnBy)+'<br>Przejęta przez: '+kto(c.wonBy);
+  else if(c.wonBy!=null) m='Zdobyta przez: '+kto(c.wonBy);
+  else m='<span style="opacity:.6">Karta startowa</span>';
+  $('#zoommeta').innerHTML=m;
+  $('#zoompop').classList.add('on');
+}
+$('#zoomclose').onclick=()=>$('#zoompop').classList.remove('on');
+$('#zoompop').addEventListener('click',e=>{ if(e.target===$('#zoompop')) $('#zoompop').classList.remove('on'); });
+let TAPT=0, TAPEL=null;
+document.addEventListener('click',e=>{
+  const el=e.target.closest('.tcard');
+  if(!el||el.classList.contains('ghostslot')||el.classList.contains('down')) return;
+  const now=Date.now();
+  if(TAPEL===el&&now-TAPT<380){ TAPT=0; TAPEL=null;
+    const seat=el.closest('.seat'); if(!seat) return;
+    const i=+seat.dataset.i;
+    const n=[...seat.querySelectorAll('.tcard:not(.ghostslot):not(.down)')].indexOf(el);
+    zoomCard(S.players[i].tl[n]);
+  } else { TAPT=now; TAPEL=el; }
+});
 
 /* ---------- render ---------- */
 function render(){
@@ -1264,7 +1315,8 @@ function render(){
     f.querySelector('.ti').textContent=S.current.title;
     f.querySelector('.ar').textContent=S.current.artist+(S.current.src?'  ·  '+S.current.src:'');
   }
-  $('#pile').innerHTML=`<i class="chip on">`+chipSVG()+`</i> bank: ${S.pile} żetonów · `+(S.src==='spotify'?'źródło: Spotify':`talia: ${S.deck.length} kart`)+(S.albumYears?` · <span style="color:var(--gold)">lata z albumów — sprawdź składanki</span>`:'');
+  $('#pile').innerHTML=`<i class="chip on">`+chipSVG()+`</i> bank: ${S.pile} żetonów · `+(S.src==='spotify'?'źródło: Spotify':`talia: ${S.inorder?S.deck.length-S.idx:S.deck.length} kart`)
+    +` · odrzucone: ${S.discard.length}`+(S.albumYears?` · <span style="color:var(--gold)">lata z albumów — sprawdź składanki</span>`:'');
   const KROKI=['Play','Połóż kartę','Gotowe','Odwróć'];
   const teraz={idle:0,placing:1,placed:2,betting:3,revealed:4}[S.phase];
   $('#steps').innerHTML=(S.phase==='setup'||S.phase==='over')?'':
