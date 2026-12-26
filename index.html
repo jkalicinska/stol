@@ -499,6 +499,7 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   <div class="menulist">
     <button data-m="save">Zapisz stan rozgrywki</button>
     <button data-m="load">Wczytaj ostatni zapis</button>
+    <button data-m="sp">Połącz ze Spotify</button>
     <button data-m="dev">Głośnik / urządzenie</button>
     <button data-m="rank">Ranking</button>
     <button data-m="new">Nowa gra</button>
@@ -581,16 +582,41 @@ function b64url(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(b
   .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function spLoad(){
   try{ SP.cid=localStorage.getItem('stol:cid')||'';
-       SP.tok=sessionStorage.getItem('stol:tok')||null;
-       SP.exp=+(sessionStorage.getItem('stol:exp')||0); }catch(e){}
+       SP.tok=localStorage.getItem('stol:tok')||sessionStorage.getItem('stol:tok')||null;
+       SP.exp=+(localStorage.getItem('stol:exp')||sessionStorage.getItem('stol:exp')||0);
+       SP.ref=localStorage.getItem('stol:ref')||null; }catch(e){}
 }
 const spOK=()=>!!SP.tok&&Date.now()<SP.exp;
+const spKnown=()=>!!SP.tok||!!SP.ref;
+function spStore(j){
+  if(!j||!j.access_token) return false;
+  SP.tok=j.access_token; SP.exp=Date.now()+((j.expires_in||3600)-60)*1000;
+  if(j.refresh_token) SP.ref=j.refresh_token;
+  try{ localStorage.setItem('stol:tok',SP.tok); localStorage.setItem('stol:exp',String(SP.exp));
+       if(SP.ref) localStorage.setItem('stol:ref',SP.ref);
+       sessionStorage.removeItem('stol:tok'); sessionStorage.removeItem('stol:exp'); }catch(e){}
+  return true;
+}
+let SPREF=null;
+function spRefresh(){
+  if(SPREF) return SPREF;
+  if(!SP.ref||!SP.cid) return Promise.reject(new Error('Spotify niepołączone'));
+  SPREF=fetch('https://accounts.spotify.com/api/token',{method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({grant_type:'refresh_token',refresh_token:SP.ref,client_id:SP.cid})})
+    .then(r=>r.json()).then(j=>{
+      if(!spStore(j)) throw new Error(j.error_description||j.error||'nie udało się odświeżyć połączenia');
+      return true;
+    }).finally(()=>{ SPREF=null; });
+  return SPREF;
+}
 async function spConnect(){
-  const cid=(($('#spcid')||{}).value||'').trim();
+  let cid=(($('#spcid')||{}).value||'').trim();
+  if(!cid){ try{ cid=localStorage.getItem('stol:cid')||''; }catch(e){} }
   if(!cid){ spSay('Najpierw wklej Client ID z panelu Spotify.',true); return; }
   try{ localStorage.setItem('stol:cid',cid); }catch(e){}
   const ver=b64url(crypto.getRandomValues(new Uint8Array(64)));
-  try{ sessionStorage.setItem('stol:ver',ver); }catch(e){}
+  try{ sessionStorage.setItem('stol:ver',ver); localStorage.setItem('stol:ver',ver); }catch(e){}
   const chal=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
   const u=new URL('https://accounts.spotify.com/authorize');
   u.search=new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:SPRU(),
@@ -603,28 +629,33 @@ async function spCallback(){
   if(q.get('error')){ history.replaceState({},'',SPRU()); spSay('Spotify odmówił: '+q.get('error'),true); return; }
   const code=q.get('code'); if(!code) return;
   let ver='',cid='';
-  try{ ver=sessionStorage.getItem('stol:ver')||''; cid=localStorage.getItem('stol:cid')||''; }catch(e){}
+  try{ ver=sessionStorage.getItem('stol:ver')||localStorage.getItem('stol:ver')||''; cid=localStorage.getItem('stol:cid')||''; }catch(e){}
   try{
     const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',
       headers:{'Content-Type':'application/x-www-form-urlencoded'},
       body:new URLSearchParams({grant_type:'authorization_code',code:code,
         redirect_uri:SPRU(),client_id:cid,code_verifier:ver})});
     const j=await r.json();
-    if(j.access_token){
-      try{ sessionStorage.setItem('stol:tok',j.access_token);
-           sessionStorage.setItem('stol:exp',String(Date.now()+(j.expires_in-60)*1000)); }catch(e){}
-      spLoad(); spSay('Połączono ze Spotify.');
+    if(j.access_token){ /* zapis w spStore */
+      spStore(j); spLoad(); spSay('Połączono ze Spotify.');
     } else spSay('Nie udało się połączyć: '+(j.error_description||j.error||'nieznany błąd'),true);
   }catch(e){ spSay('Nie udało się połączyć: '+e.message,true); }
   history.replaceState({},'',SPRU());
 }
-async function spCall(path,method,body){
-  if(!spOK()) throw new Error('Spotify niepołączone');
+async function spCall(path,method,body,retry){
+  if(!spOK()){
+    if(SP.ref&&SP.cid){ await spRefresh(); }
+    else throw new Error('Spotify niepołączone');
+  }
   const r=await fetch('https://api.spotify.com/v1'+path,{method:method,
     headers:Object.assign({Authorization:'Bearer '+SP.tok}, body?{'Content-Type':'application/json'}:{}),
     body:body?JSON.stringify(body):undefined});
   if(r.status===204) return null;
-  if(r.status===401){ SP.tok=null; throw new Error('sesja Spotify wygasła — połącz ponownie'); }
+  if(r.status===401){
+    SP.tok=null; try{ localStorage.removeItem('stol:tok'); }catch(e){}
+    if(!retry&&SP.ref&&SP.cid){ await spRefresh(); return spCall(path,method,body,true); }
+    throw new Error('sesja Spotify wygasła — połącz ponownie przez menu ☰');
+  }
   if(r.status===403) throw new Error('to wymaga Spotify Premium');
   if(r.status===404) throw new Error('Spotify nie widzi aktywnego urządzenia — włącz odtwarzanie w aplikacji Spotify');
   if(r.status===429) throw new Error('Spotify prosi o chwilę przerwy');
@@ -1263,13 +1294,19 @@ function rankBody(){
 }
 function menuInfo(t){ $('#menuinfo').textContent=t||''; }
 function closeMenu(){ $('#menu').classList.remove('on'); }
-$('#menubtn').onclick=()=>{ menuInfo(''); $('#menu').classList.add('on'); };
+function spMenuLabel(){
+  const b=document.querySelector('#menu [data-m="sp"]'); if(!b) return;
+  b.textContent = spOK() ? 'Spotify: połączone — połącz ponownie'
+                : (spKnown() ? 'Spotify: odnów połączenie' : 'Połącz ze Spotify');
+}
+$('#menubtn').onclick=()=>{ menuInfo(''); spMenuLabel(); $('#menu').classList.add('on'); };
 $('#menu').addEventListener('click',e=>{
   if(e.target===$('#menu')){ closeMenu(); return; }
   const b=e.target.closest('[data-m]'); if(!b) return;
   const m=b.dataset.m;
   if(m==='save') saveGame();
   else if(m==='load') loadGame();
+  else if(m==='sp'){ closeMenu(); spConnect(); }
   else if(m==='dev'){ closeMenu(); $('#devpop').classList.add('on'); devBody(); }
   else if(m==='rank'){ closeMenu(); RANKTAB='teraz'; rankBody(); $('#rankpop').classList.add('on'); }
   else if(m==='new'){ if(saveGame(true)) location.reload(); else location.reload(); }
