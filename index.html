@@ -576,7 +576,7 @@ function chipSVG(hue){
 
 
 /* ---------- Spotify: plansza jako pilot ---------- */
-const APPVER='20261226-2219';
+const APPVER='20261226-2223';
 (async function(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -1050,9 +1050,23 @@ function draw(){
   if(S.src==='spotify') return fromSpotify();
   if(S.inorder?S.idx>=S.deck.length:!S.deck.length){say('Talia się skończyła.');return;}
   S.current=S.inorder?S.deck[S.idx++]:S.deck.pop(); if(S.current) S.current.drawnBy=S.turn;
-  S.place=null; S.bets=[]; S.queue=[]; S.playing=true; S.phase='placing';
-  $('#deck').classList.remove('flipped'); render();
-  say('Leci utwór. '+S.players[S.turn].name+': przeciągnij kartę na swoją planszę. Możesz ją przekładać do woli.');
+  S.place=null; S.bets=[]; S.queue=[]; S.phase='placing';
+  $('#deck').classList.remove('flipped');
+  const kto=S.players[S.turn].name;
+  if(spOK()){
+    S.playing=false; render();
+    say('Szukam utworu w Spotify…');
+    spPlayCard(S.current).then(()=>{
+      S.playing=true; render();
+      say('Leci utwór. '+kto+': przeciągnij kartę na swoją planszę. Możesz ją przekładać do woli.');
+    }).catch(e=>{
+      S.playing=false; render();
+      say('Nie udało się puścić utworu: '+(e.message||e)+'\n'+kto+': możesz mimo to przeciągnąć kartę na swoją planszę.','bad');
+    });
+    return;
+  }
+  S.playing=true; render();
+  say('Leci utwór. '+kto+': przeciągnij kartę na swoją planszę. Możesz ją przekładać do woli.');
 }
 function valid(tl,k,y){
   const lo=k>0?tl[k-1].year:-Infinity, hi=k<tl.length?tl[k].year:Infinity;
