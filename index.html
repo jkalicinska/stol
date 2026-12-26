@@ -576,12 +576,12 @@ function chipSVG(hue){
 
 
 /* ---------- Spotify: plansza jako pilot ---------- */
-const APPVER='20261226-2217';
+const APPVER='20261226-2219';
 (async function(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
     const t=await fetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'}).then(r=>r.text());
-    const m=/const APPVER='20261226-2217']+)'/.exec(t);
+    const m=/const APPVER='20261226-2219']+)'/.exec(t);
     if(m&&m[1]!==APPVER){
       if(sessionStorage.getItem('stol:upd')===m[1]) return;
       sessionStorage.setItem('stol:upd',m[1]);
@@ -677,7 +677,9 @@ async function spCall(path,method,body,retry){
   if(r.status===404) throw new Error('Spotify nie widzi aktywnego urządzenia — włącz odtwarzanie w aplikacji Spotify');
   if(r.status===429) throw new Error('Spotify prosi o chwilę przerwy');
   if(!r.ok) throw new Error('Spotify: błąd '+r.status);
-  const t=await r.text(); return t?JSON.parse(t):null;
+  const t=await r.text(); if(!t) return null;
+  try{ return JSON.parse(t); }
+  catch(e){ return {raw:t}; }
 }
 const spQ=p=>SP.dev?(p+(p.includes('?')?'&':'?')+'device_id='+encodeURIComponent(SP.dev)):p;
 const spPlay =()=>spCall(spQ('/me/player/play'),'PUT');
