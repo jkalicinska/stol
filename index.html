@@ -20,7 +20,7 @@
   --radius-lg:var(--radius); --radius-xl:calc(var(--radius)*1.4);
   --chip:oklch(0.828 0.189 84.429);          /* chart-4: żetony */
   --ok:oklch(0.696 0.17 162.48);
-  --thick:19vh; --len:min(calc(100vh - 2*var(--thick) - 26px),calc(100vw - 2*var(--thick) - 46px)); --slotw:11px; --tgt:10;
+  --thick:15.5vh; --len:min(calc(100vh - 2*var(--thick) - 26px),calc(100vw - 2*var(--thick) - 46px)); --slotw:11px; --tgt:10;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--background);color:var(--foreground);
@@ -119,9 +119,9 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 .seat[data-pos="bottom"]{width:var(--len);height:var(--thick);left:calc(50% - var(--len)/2);bottom:10px}
 .seat[data-pos="top"]{width:var(--len);height:var(--thick);left:calc(50% - var(--len)/2);top:10px;transform:rotate(180deg)}
 .seat[data-pos="left"]{width:var(--len);height:var(--thick);
-  left:calc(50% - var(--len) - var(--thick)/2 - 8px);top:calc(50% - var(--thick)/2);transform:rotate(90deg)}
+  left:calc(var(--thick)/2 - var(--len)/2 + 12px);top:calc(50% - var(--thick)/2);transform:rotate(90deg)}
 .seat[data-pos="right"]{width:var(--len);height:var(--thick);
-  left:calc(50% + var(--thick)/2 + 8px);top:calc(50% - var(--thick)/2);transform:rotate(-90deg)}
+  left:calc(100% - var(--thick)/2 - var(--len)/2 - 12px);top:calc(50% - var(--thick)/2);transform:rotate(-90deg)}
 
 .seat-head{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .pname{font-weight:600;font-size:16px;letter-spacing:-.01em;white-space:nowrap;
@@ -180,12 +180,12 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 
 /* ---------- ŚRODEK ---------- */
 #center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:calc(var(--len) - 26px);max-width:1060px;
+  width:calc(100% - 2*var(--thick) - 52px);max-width:1120px;
   height:calc(100% - 2*var(--thick) - clamp(44px,9vh,132px));
   display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,32px);z-index:5}
 .cmid{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:9px;width:min(24vw,23vh);min-width:150px;min-height:0}
-.cbox{flex:1 1 0;max-width:clamp(230px,21vw,340px);min-width:140px;min-height:100%;max-height:100%;
+.cbox{flex:1 1 0;max-width:clamp(230px,24vw,360px);min-width:0;min-height:100%;max-height:100%;
   background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl);
   padding:15px 14px;display:flex;flex-direction:column;gap:10px;justify-content:center;
   overflow-y:auto;scrollbar-width:thin}
@@ -243,7 +243,7 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 .steps i.done{color:oklch(0.5 0 0)}
 .steps i.done::before{background:var(--ok)}
 .steps s{display:none}
-.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ctrl{flex-wrap:wrap;justify-content:center;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .msg{font-size:13px;text-align:left;line-height:1.45;
   color:var(--muted-foreground);min-height:1.2em;white-space:pre-line}
 .msg.ok{color:var(--ok)} .msg.bad{color:var(--destructive)}
@@ -576,12 +576,12 @@ function chipSVG(hue){
 
 
 /* ---------- Spotify: plansza jako pilot ---------- */
-const APPVER='20261226-2214';
+const APPVER='20261226-2217';
 (async function(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
     const t=await fetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'}).then(r=>r.text());
-    const m=/const APPVER='([^']+)'/.exec(t);
+    const m=/const APPVER='20261226-2217']+)'/.exec(t);
     if(m&&m[1]!==APPVER){
       if(sessionStorage.getItem('stol:upd')===m[1]) return;
       sessionStorage.setItem('stol:upd',m[1]);
