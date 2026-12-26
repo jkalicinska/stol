@@ -656,7 +656,11 @@ async function spCall(path,method,body,retry){
     if(!retry&&SP.ref&&SP.cid){ await spRefresh(); return spCall(path,method,body,true); }
     throw new Error('sesja Spotify wygasła — połącz ponownie przez menu ☰');
   }
-  if(r.status===403) throw new Error('to wymaga Spotify Premium');
+  if(r.status===403){
+    let d=''; try{ d=(JSON.parse(await r.text()).error||{}).message||''; }catch(e){}
+    throw new Error(/scope/i.test(d) ? 'Spotify: brak uprawnienia ('+d+')'
+                  : (d ? 'Spotify: '+d : 'to wymaga Spotify Premium'));
+  }
   if(r.status===404) throw new Error('Spotify nie widzi aktywnego urządzenia — włącz odtwarzanie w aplikacji Spotify');
   if(r.status===429) throw new Error('Spotify prosi o chwilę przerwy');
   if(!r.ok) throw new Error('Spotify: błąd '+r.status);
@@ -672,7 +676,7 @@ async function spFindUri(card){
   if(card.artist) tries.push('track:"'+card.title+'" artist:"'+card.artist+'"');
   tries.push(card.title+(card.artist?' '+card.artist:''));
   for(const q of tries){
-    const r=await spCall('/search?type=track&limit=1&market=from_token&q='+encodeURIComponent(q));
+    const r=await spCall('/search?type=track&limit=1&q='+encodeURIComponent(q));
     const it=r&&r.tracks&&r.tracks.items&&r.tracks.items[0];
     if(it){ card.uri=it.uri; return card.uri; }
   }
