@@ -20,7 +20,7 @@
   --radius-lg:var(--radius); --radius-xl:calc(var(--radius)*1.4);
   --chip:oklch(0.828 0.189 84.429);          /* chart-4: żetony */
   --ok:oklch(0.696 0.17 162.48);
-  --thick:20.5vh; --len:58vh; --wlen:min(56vw,calc(100vw - 2*var(--thick) - 40px)); --slotw:13px; --tgt:10;
+  --thick:20.5vh; --len:58vh; --wlen:min(68vw,calc(100vw - 2*var(--thick) - 44px)); --slotw:13px; --tgt:10;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--background);color:var(--foreground);
@@ -184,11 +184,11 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 /* ---------- ŚRODEK ---------- */
 #center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:calc(100% - 2*var(--thick) - 44px);max-width:1060px;
-  height:calc(100% - 2*var(--thick) - 36px);
-  display:flex;align-items:stretch;justify-content:center;gap:clamp(10px,2.4vw,32px);z-index:5}
+  height:calc(100% - 2*var(--thick) - clamp(44px,9vh,132px));
+  display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,32px);z-index:5}
 .cmid{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:9px;width:min(24vw,23vh);min-width:150px;min-height:0}
-.cbox{flex:1 1 0;max-width:255px;min-width:140px;min-height:0;
+.cbox{flex:1 1 0;max-width:clamp(230px,21vw,340px);min-width:140px;min-height:100%;max-height:100%;
   background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl);
   padding:15px 14px;display:flex;flex-direction:column;gap:10px;justify-content:center;
   overflow-y:auto;scrollbar-width:thin}
