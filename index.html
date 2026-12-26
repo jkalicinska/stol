@@ -20,7 +20,7 @@
   --radius-lg:var(--radius); --radius-xl:calc(var(--radius)*1.4);
   --chip:oklch(0.828 0.189 84.429);          /* chart-4: żetony */
   --ok:oklch(0.696 0.17 162.48);
-  --thick:20.5vh; --len:58vh; --wlen:68vw; --slotw:13px; --tgt:10;
+  --thick:20.5vh; --len:58vh; --wlen:min(56vw,calc(100vw - 2*var(--thick) - 40px)); --slotw:13px; --tgt:10;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--background);color:var(--foreground);
@@ -110,6 +110,9 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 .seat.dim .chips,.seat.dim .ccount,.seat.dim .tokbtns{opacity:.42;transition:opacity .2s}
 .seat .okbtn{opacity:1;flex:0 0 auto}
 .seat.betmode .score,.seat.betmode .tokbtns{display:none}
+.seat[data-pos="left"],.seat[data-pos="right"]{--slotw:7px}
+.seat[data-pos="left"] .tcard .y,.seat[data-pos="right"] .tcard .y{font-size:clamp(10px,1.6vh,15px)}
+.seat[data-pos="left"] .tcard .t,.seat[data-pos="right"] .tcard .t{display:none}
 .seat-head{min-width:0;overflow:hidden}
 .okbtn{padding:0 11px;font-size:13px}
 .seat.claiming{border-color:var(--ring);
@@ -122,9 +125,6 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   left:calc(var(--thick)/2 - var(--len)/2 + 10px);top:calc(50% - var(--thick)/2);transform:rotate(90deg)}
 .seat[data-pos="right"]{width:var(--len);height:var(--thick);
   left:calc(100% - var(--thick)/2 - var(--len)/2 - 10px);top:calc(50% - var(--thick)/2);transform:rotate(-90deg)}
-.seat[data-pos="left"],.seat[data-pos="right"]{--slotw:6px}
-.seat[data-pos="left"] .tcard .y,.seat[data-pos="right"] .tcard .y{font-size:clamp(10px,1.5vh,14px)}
-.seat[data-pos="left"] .tcard .t,.seat[data-pos="right"] .tcard .t{display:none}
 
 .seat-head{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .pname{font-weight:600;font-size:16px;letter-spacing:-.01em;white-space:nowrap;
@@ -183,8 +183,21 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 
 /* ---------- ŚRODEK ---------- */
 #center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:min(32vw,27vh);display:flex;flex-direction:column;align-items:center;gap:5px;z-index:5}
-.deck{position:relative;width:100%;aspect-ratio:3/4;max-height:19vh}
+  width:calc(100% - 2*var(--thick) - 44px);max-width:1060px;
+  height:calc(100% - 2*var(--thick) - 36px);
+  display:flex;align-items:stretch;justify-content:center;gap:clamp(10px,2.4vw,32px);z-index:5}
+.cmid{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;width:min(24vw,23vh);min-width:150px;min-height:0}
+.cbox{flex:1 1 0;max-width:255px;min-width:140px;min-height:0;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl);
+  padding:15px 14px;display:flex;flex-direction:column;gap:10px;justify-content:center;
+  overflow-y:auto;scrollbar-width:thin}
+.cright{justify-content:flex-start}
+.cleft{align-items:center;text-align:center}
+.boxttl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-foreground)}
+.curstat{font-size:13px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.curstat b{color:var(--foreground);font-weight:600;font-size:15px}
+.deck{position:relative;width:100%;aspect-ratio:3/4;max-height:min(19vh,44%);flex:0 1 auto}
 .deck .bk,.deck .fr{position:absolute;inset:0;border-radius:var(--radius-xl)}
 .deck .bk{background:
    repeating-linear-gradient(45deg,oklch(1 0 0 / 4%) 0 5px,transparent 5px 10px),var(--secondary);
@@ -220,21 +233,24 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .fr .ti{font-size:clamp(11px,1.7vh,15px);font-weight:500;line-height:1.25}
 .fr .ar{font-size:clamp(10px,1.5vh,13px);color:oklch(0.556 0 0)}
-.turn{font-size:17px;color:var(--muted-foreground);display:flex;align-items:center;gap:8px;
-  padding:6px 13px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
-.turn b{color:var(--foreground);font-weight:600}
-.turn .pav{width:22px;height:22px}
-.turn .pav svg{width:13px;height:13px}
-.steps{display:flex;align-items:center;gap:0;font-size:12px;color:var(--muted-foreground)}
-.steps i{font-style:normal;padding:4px 9px;border-radius:999px;white-space:nowrap;transition:.2s}
+.turn{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--foreground)}
+.turn b{font-weight:600;font-size:clamp(17px,2.6vh,24px);letter-spacing:-.02em;line-height:1.1}
+.turn .pav{width:clamp(40px,6.4vh,56px);height:clamp(40px,6.4vh,56px)}
+.turn .pav svg{width:55%;height:55%}
+.steps{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted-foreground)}
+.steps i{font-style:normal;padding:5px 10px;border-radius:var(--radius-md);transition:.2s;
+  display:flex;align-items:center;gap:8px}
+.steps i::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--border);flex:0 0 auto}
 .steps i.now{background:var(--primary);color:var(--primary-foreground);font-weight:600}
-.steps i.done{color:oklch(0.52 0 0)}
-.steps s{width:10px;height:1px;background:var(--border);display:inline-block}
+.steps i.now::before{background:var(--primary-foreground)}
+.steps i.done{color:oklch(0.5 0 0)}
+.steps i.done::before{background:var(--ok)}
+.steps s{display:none}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.msg{font-size:14px;text-align:center;line-height:1.5;max-width:32ch;
+.msg{font-size:13px;text-align:left;line-height:1.45;
   color:var(--muted-foreground);min-height:1.2em;white-space:pre-line}
 .msg.ok{color:var(--ok)} .msg.bad{color:var(--destructive)}
-.pile{font-size:13px;color:var(--muted-foreground);display:flex;align-items:center;gap:7px}
+.pile{font-size:13px;color:var(--muted-foreground);display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.6}
 
 .ovl{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:6vw;
   background:color-mix(in oklch,var(--background) 72%,transparent);backdrop-filter:blur(5px)}
@@ -316,7 +332,9 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   .seat[data-pos="left"],.seat[data-pos="right"]{width:92vw;height:var(--thick);left:4vw;transform:none}
   .seat[data-pos="left"]{top:calc(50% - var(--thick) - 46vh/2 + 6px)}
   .seat[data-pos="right"]{top:calc(50% + 46vh/2 + 6px)}
-  #center{width:52vw}
+  #center{width:92vw;flex-direction:column;gap:10px}
+  .cbox{align-self:auto;max-width:none;width:100%;flex:0 0 auto}
+  .cleft .turn{flex-direction:row}
 }
 </style>
 </head>
@@ -416,35 +434,47 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 <div id="table">
   <div id="seats"></div>
   <div id="center">
-    <div class="turn" id="turn"></div>
-    <div id="trk" style="display:none;align-items:center;gap:8px;font-size:12px;opacity:.6">
-      <button class="btn btn-icon" data-sync="-1">−</button>
-      <span>utwór <b id="trkn" style="color:var(--foreground);font-size:14px;font-weight:600"></b> playlisty</span>
-      <button class="btn btn-icon" data-sync="1">+</button>
+
+    <div class="cbox cleft">
+      <div class="boxttl">teraz gra</div>
+      <div class="turn" id="turn"></div>
+      <div class="curstat" id="curstat"></div>
     </div>
-    <div class="deck" id="deck">
-      <div class="bk s3"></div><div class="bk s2"></div>
-      <div class="bk"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
-      <div class="fr">
-        <div class="yr"></div><div class="ti"></div><div class="ar"></div>
+
+    <div class="cmid">
+      <div class="deck" id="deck">
+        <div class="bk s3"></div><div class="bk s2"></div>
+        <div class="bk"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="fr">
+          <div class="yr"></div><div class="ti"></div><div class="ar"></div>
+        </div>
+      </div>
+      <div class="ctrl" id="ctrl"></div>
+    </div>
+
+    <div class="cbox cright">
+      <div class="boxttl">rozgrywka</div>
+      <div class="steps" id="steps"></div>
+      <div id="trk" style="display:none;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)">
+        <button class="btn btn-icon" data-sync="-1">−</button>
+        <span>utwór <b id="trkn" style="color:var(--foreground);font-weight:600"></b></span>
+        <button class="btn btn-icon" data-sync="1">+</button>
+      </div>
+      <div class="pile" id="pile"></div>
+      <div class="msg" id="msg"></div>
+      <div id="yrbox" style="display:none;gap:6px;align-items:center">
+        <input id="yrin" type="number" placeholder="rok" style="width:92px;text-align:center">
+        <button id="yrok" class="btn btn-outline btn-sm">Ustaw rok</button>
       </div>
     </div>
-    
-    <div class="steps" id="steps"></div>
-    <div class="ctrl" id="ctrl"></div>
-    <div class="msg" id="msg"></div>
-    <div id="yrbox" style="display:none;gap:6px;align-items:center">
-      <input id="yrin" type="number" placeholder="rok" style="width:92px;text-align:center">
-      <button id="yrok" class="btn btn-outline btn-sm">Ustaw rok</button>
-    </div>
-    <div class="pile" id="pile"></div>
+
   </div>
 </div>
 
 <div id="who" class="ovl">
   <div class="dlg">
     <h3>Kto zaczyna?</h3>
-    <p>Wybierz gracza albo zdaj się na los.</p>
+    <p>Wybierz gracza albo zdaj się na los. Dalej ruch idzie zgodnie ze wskazówkami zegara.</p>
     <div id="whoList" class="wholist"></div>
     <button id="whoRand" class="btn btn-outline">Losuj</button>
   </div>
@@ -1306,7 +1336,8 @@ function render(){
     document.querySelector(`[data-tl="${i}"]`).innerHTML=h;
   });
   const cur=S.players[S.turn];
-  $('#turn').innerHTML=`<span class="pav">${avSVG(cur.av||{a:0,h:S.turn%8})}</span> kolej: <b>${esc(cur.name)}</b>`;
+  $('#turn').innerHTML=`<span class="pav">${avSVG(cur.av||{a:0,h:S.turn%8})}</span><b>${esc(cur.name)}</b>`;
+  $('#curstat').innerHTML=`<b>${cur.tl.length}</b>/${S.target} kart · <b>${cur.tokens}</b> żet.`;
   $('#deck').classList.toggle('live',S.phase==='placing');
   $('#deck').classList.toggle('playing',!!S.playing&&S.phase!=='idle'&&S.phase!=='revealed');
   const f=$('#deck .fr');
