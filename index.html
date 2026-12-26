@@ -664,6 +664,25 @@ async function spCall(path,method,body,retry){
 }
 const spQ=p=>SP.dev?(p+(p.includes('?')?'&':'?')+'device_id='+encodeURIComponent(SP.dev)):p;
 const spPlay =()=>spCall(spQ('/me/player/play'),'PUT');
+async function spFindUri(card){
+  if(card.uri) return card.uri;
+  const m=/open\.spotify\.com\/track\/([A-Za-z0-9]+)/.exec(card.url||'');
+  if(m){ card.uri='spotify:track:'+m[1]; return card.uri; }
+  const tries=[];
+  if(card.artist) tries.push('track:"'+card.title+'" artist:"'+card.artist+'"');
+  tries.push(card.title+(card.artist?' '+card.artist:''));
+  for(const q of tries){
+    const r=await spCall('/search?type=track&limit=1&market=from_token&q='+encodeURIComponent(q));
+    const it=r&&r.tracks&&r.tracks.items&&r.tracks.items[0];
+    if(it){ card.uri=it.uri; return card.uri; }
+  }
+  throw new Error('Spotify nie znalazł: '+card.title+(card.artist?' — '+card.artist:''));
+}
+async function spPlayCard(card){
+  const uri=await spFindUri(card);
+  await spCall(spQ('/me/player/play'),'PUT',{uris:[uri],position_ms:0});
+  card.started=true;
+}
 async function spDevices(){ const d=await spCall('/me/player/devices'); return (d&&d.devices)||[]; }
 async function spUse(id,name){
   SP.dev=id; SP.devname=name||'';
@@ -1083,7 +1102,13 @@ function finish(){
 /* ---------- audio ---------- */
 function hasAudio(){ const u=S.current&&S.current.url; return !!u&&/\.(mp3|m4a|ogg|wav|aac)(\?|$)/i.test(u); }
 function togglePlay(){
-  if(spOK()){ (S.playing?spPause():spPlay()).then(()=>{S.playing=!S.playing;render();}).catch(spFail); return; }
+  if(spOK()){
+    let p;
+    if(S.playing) p=spPause();
+    else if(S.current&&!S.current.started) p=spPlayCard(S.current);
+    else p=spPlay();
+    p.then(()=>{S.playing=!S.playing;render();}).catch(spFail); return;
+  }
   const a=$('#au');
   if(hasAudio()){
     if(a.paused){ if(a.src!==S.current.url) a.src=S.current.url; a.play().catch(()=>{}); S.playing=true; }
@@ -1093,6 +1118,7 @@ function togglePlay(){
 }
 function stop(){
   if(spOK()){ spPause().catch(()=>{}); }
+  if(S.current) S.current.started=false;
   const a=$('#au'); a.pause(); try{a.currentTime=0;}catch(e){} S.playing=false; render();
 }
 
