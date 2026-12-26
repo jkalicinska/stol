@@ -336,6 +336,18 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   .cleft .turn{flex-direction:row}
 }
 </style>
+<style>
+#devlist{display:flex;flex-direction:column;gap:8px;min-width:300px}
+.devbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 14px;
+  border-radius:var(--radius-md);border:1px solid var(--border);background:var(--secondary);
+  color:var(--foreground);font:inherit;font-size:15px;cursor:pointer}
+.devbtn:hover{background:var(--accent)}
+.devbtn.sel{border-color:var(--ring);background:var(--accent)}
+.devbtn .dvi{font-size:19px}
+.devbtn .dvn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.devbtn .dvs{font-size:12px;color:var(--muted-foreground)}
+.dimtxt{color:var(--muted-foreground);font-size:14px;line-height:1.5;max-width:34ch;margin:0}
+</style>
 </head>
 <body>
 
@@ -487,6 +499,7 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   <div class="menulist">
     <button data-m="save">Zapisz stan rozgrywki</button>
     <button data-m="load">Wczytaj ostatni zapis</button>
+    <button data-m="dev">Głośnik / urządzenie</button>
     <button data-m="rank">Ranking</button>
     <button data-m="new">Nowa gra</button>
   </div>
@@ -499,6 +512,11 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   <button id="rankclose" class="btn btn-outline btn-sm" style="margin-top:16px">Zamknij</button>
 </div></div>
 
+<div id="devpop" class="ovl"><div class="dlg">
+  <h3>Z czego ma lecieć muzyka</h3>
+  <div id="devlist"></div>
+  <button id="devclose" class="btn btn-outline btn-sm" style="margin-top:14px">Zamknij</button>
+</div></div>
 <div id="zoompop" class="ovl"><div class="dlg zoomdlg">
   <div class="revcard" id="zoomcard"></div>
   <div class="zoommeta" id="zoommeta"></div>
@@ -557,7 +575,7 @@ function chipSVG(hue){
 
 
 /* ---------- Spotify: plansza jako pilot ---------- */
-const SP={cid:'',tok:null,exp:0};
+const SP={cid:'',tok:null,exp:0,dev:localStorage.getItem('stol:dev')||null,devname:localStorage.getItem('stol:devname')||''};
 const SPRU=()=>location.origin+location.pathname;
 function b64url(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))
   .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -613,7 +631,29 @@ async function spCall(path,method,body){
   if(!r.ok) throw new Error('Spotify: błąd '+r.status);
   const t=await r.text(); return t?JSON.parse(t):null;
 }
-const spPlay =()=>spCall('/me/player/play','PUT');
+const spQ=p=>SP.dev?(p+(p.includes('?')?'&':'?')+'device_id='+encodeURIComponent(SP.dev)):p;
+const spPlay =()=>spCall(spQ('/me/player/play'),'PUT');
+async function spDevices(){ const d=await spCall('/me/player/devices'); return (d&&d.devices)||[]; }
+async function spUse(id,name){
+  SP.dev=id; SP.devname=name||'';
+  localStorage.setItem('stol:dev',id); localStorage.setItem('stol:devname',SP.devname);
+  await spCall('/me/player','PUT',{device_ids:[id],play:false});
+}
+function devIcon(t){ t=(t||'').toLowerCase();
+  if(t.includes('speaker')) return '🔊'; if(t.includes('tv')||t.includes('cast')) return '📺';
+  if(t.includes('phone')) return '📱'; return '💻'; }
+async function devBody(){
+  const box=$('#devlist'); if(!box) return;
+  if(!spOK()){ box.innerHTML='<p class="dimtxt">Spotify niepołączone. Połącz je na ekranie startowym.</p>'; return; }
+  box.innerHTML='<p class="dimtxt">Szukam urządzeń…</p>';
+  try{
+    const ds=await spDevices();
+    if(!ds.length){ box.innerHTML='<p class="dimtxt">Spotify nie widzi żadnego urządzenia. Włącz aplikację Spotify na tym, z czego ma lecieć muzyka, i odtwórz cokolwiek na sekundę — wtedy się pojawi.</p>'; return; }
+    box.innerHTML=ds.map(d=>'<button class="devbtn'+((d.id===SP.dev||d.is_active)?' sel':'')+'" data-dev="'+d.id+
+      '" data-devn="'+esc(d.name)+'"><span class="dvi">'+devIcon(d.type)+'</span><span class="dvn">'+esc(d.name)+
+      '</span>'+(d.is_active?'<span class="dvs">gra teraz</span>':(d.id===SP.dev?'<span class="dvs">wybrane</span>':''))+'</button>').join('');
+  }catch(e){ box.innerHTML='<p class="dimtxt">'+esc(e.message||String(e))+'</p>'; }
+}
 const spPause=()=>spCall('/me/player/pause','PUT');
 const spNext =()=>spCall('/me/player/next','POST');
 function spSay(t,bad){ const e=$('#spst'); if(!e)return; e.textContent=t; e.className='prepst'+(bad?'':' ready'); }
@@ -1230,6 +1270,7 @@ $('#menu').addEventListener('click',e=>{
   const m=b.dataset.m;
   if(m==='save') saveGame();
   else if(m==='load') loadGame();
+  else if(m==='dev'){ closeMenu(); $('#devpop').classList.add('on'); devBody(); }
   else if(m==='rank'){ closeMenu(); RANKTAB='teraz'; rankBody(); $('#rankpop').classList.add('on'); }
   else if(m==='new'){ if(saveGame(true)) location.reload(); else location.reload(); }
   else closeMenu();
@@ -1405,6 +1446,22 @@ document.addEventListener('change',e=>{
 });
 function say(t,cls){const m=$('#msg');m.textContent=t||'';m.className='msg'+(cls?' '+cls:'');}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+</script>
+<script>
+(function(){
+  var pop=document.getElementById('devpop');
+  document.getElementById('devclose').onclick=function(){ pop.classList.remove('on'); };
+  pop.addEventListener('click',async function(e){
+    if(e.target===pop){ pop.classList.remove('on'); return; }
+    var b=e.target.closest('[data-dev]'); if(!b) return;
+    var box=document.getElementById('devlist');
+    box.innerHTML='<p class="dimtxt">Przełączam…</p>';
+    try{ await spUse(b.dataset.dev, b.dataset.devn);
+         pop.classList.remove('on');
+         try{ say('Muzyka poleci z: '+b.dataset.devn,'ok'); }catch(_){} }
+    catch(err){ box.innerHTML='<p class="dimtxt">Nie udało się: '+((err&&err.message)||err)+'</p>'; }
+  });
+})();
 </script>
 </body>
 </html>
