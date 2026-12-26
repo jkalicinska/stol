@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Stół</title>
+<style>
+/* --- tokeny wg shadcn/ui, motyw neutral dark --- */
+:root{
+  --background:oklch(0.145 0 0); --foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0); --card-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.922 0 0); --primary-foreground:oklch(0.205 0 0);
+  --secondary:oklch(0.269 0 0); --secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0); --muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0); --accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 10%); --input:oklch(1 0 0 / 15%); --ring:oklch(0.556 0 0);
+  --radius:0.625rem;
+  --radius-sm:calc(var(--radius)*0.6); --radius-md:calc(var(--radius)*0.8);
+  --radius-lg:var(--radius); --radius-xl:calc(var(--radius)*1.4);
+  --chip:oklch(0.828 0.189 84.429);          /* chart-4: żetony */
+  --ok:oklch(0.696 0.17 162.48);
+  --thick:18vh; --len:64vh; --wlen:68vw; --slotw:13px; --tgt:10;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--background);color:var(--foreground);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent)}
+
+/* --- warianty przycisków wg shadcn --- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;
+  border-radius:var(--radius-md);font-size:14px;font-weight:500;white-space:nowrap;transition:.15s;
+  border:1px solid transparent}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:active{opacity:.9}
+.btn-outline{background:transparent;border-color:var(--border);color:var(--foreground)}
+.btn-outline:active{background:var(--accent)}
+.btn-ghost{background:transparent;color:var(--muted-foreground)}
+.btn-ghost:active{background:var(--accent);color:var(--accent-foreground)}
+.btn-sm{height:32px;padding:0 12px;font-size:13px}
+.btn-icon{width:28px;height:28px;padding:0;border-radius:var(--radius-sm);
+  background:transparent;border:1px solid var(--border);color:var(--muted-foreground)}
+.btn-icon:active{background:var(--accent);color:var(--accent-foreground)}
+
+/* ---------- SETUP ---------- */
+#setup{position:fixed;inset:0;z-index:50;overflow:auto;padding:5vh 6vw;background:var(--background)}
+#setup .wrap{max-width:860px;margin:0 auto}
+#setup h1{margin:0 0 6px;font-size:clamp(26px,4.4vw,36px);font-weight:600;letter-spacing:-.025em}
+#setup h1 small{display:block;font-size:14px;font-weight:400;color:var(--muted-foreground);
+  letter-spacing:0;margin-top:7px;line-height:1.55}
+.grp{margin:26px 0}
+.grp>label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+input,textarea{width:100%;height:36px;padding:0 12px;border-radius:var(--radius-md);
+  border:1px solid var(--input);background:transparent;color:var(--foreground);font:inherit}
+input::placeholder,textarea::placeholder{color:var(--muted-foreground)}
+textarea{height:auto;min-height:150px;padding:9px 12px;line-height:1.65;
+  font-family:ui-monospace,Menlo,monospace;font-size:12.5px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent-color:var(--primary)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+.hint{font-size:12.5px;color:var(--muted-foreground);line-height:1.6;margin-top:8px}
+.opt{flex:1 1 260px;display:flex;gap:10px;align-items:flex-start;padding:14px;
+  border-radius:var(--radius-lg);border:1px solid var(--border);background:var(--card);cursor:pointer}
+.opt>span{flex:1 1 auto;min-width:0}
+.opt>span>b{display:block;font-size:14px;font-weight:500;margin-bottom:3px}
+.opt .d b{font-weight:600}
+.opt span.d{display:block;font-size:12.5px;color:var(--muted-foreground);line-height:1.5}
+.go{height:40px;padding:0 20px;border-radius:var(--radius-md);background:var(--primary);
+  color:var(--primary-foreground);font-size:14px;font-weight:500}
+
+
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:4px}
+.gid{font-size:12.5px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.gid b{color:var(--foreground);font-weight:500;letter-spacing:.02em}
+.flab{display:block;font-size:12.5px;color:var(--muted-foreground);margin-bottom:6px}
+.pcards{display:flex;gap:12px;flex-wrap:wrap}
+.pcard{flex:1 1 200px;max-width:260px;display:flex;align-items:center;gap:11px;padding:12px;
+  border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);position:relative}
+.av{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--border);background:var(--secondary);cursor:pointer;transition:.15s}
+.av:active{transform:scale(.94)}
+.av svg{width:22px;height:22px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pcard input{height:32px;padding:0 10px;font-size:14px;border-color:transparent;background:transparent}
+.pcard input:focus{border-color:var(--input)}
+.rmp{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:var(--radius-sm);
+  display:grid;place-items:center;color:var(--muted-foreground);font-size:15px;line-height:1;opacity:0;transition:.15s}
+.pcard:hover .rmp{opacity:1}
+.rmp:active{background:var(--accent);color:var(--foreground)}
+.scoring{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:11px 14px;
+  border:1px solid var(--border);border-radius:var(--radius-lg);font-size:13px;color:var(--muted-foreground)}
+.scoring b{color:var(--foreground);font-weight:600}
+.scoring .sep{width:1px;height:14px;background:var(--border)}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prow input{flex:1 1 320px}
+.prow .btn{flex:0 0 auto}
+.prepst{font-size:12.5px;margin-top:10px;color:var(--muted-foreground);min-height:1.2em}
+.prepst.ready{color:var(--ok)}
+
+/* ---------- STÓŁ ---------- */
+#table{position:fixed;inset:0;display:none;background:var(--background)}
+#table.on{display:block}
+
+.seat{position:absolute;display:flex;flex-direction:column;gap:7px;padding:11px 13px;
+  border-radius:var(--radius-xl);background:var(--card);border:1px solid var(--border);transition:.2s}
+.seat.active{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 28%,transparent)}
+.seat.dim{opacity:1}
+.seat.dim .pname,.seat.dim .score,.seat.dim .pav,.seat.dim .tl,
+.seat.dim .chips,.seat.dim .ccount,.seat.dim .tokbtns{opacity:.42;transition:opacity .2s}
+.seat .okbtn{opacity:1;flex:0 0 auto}
+.seat.betmode .score,.seat.betmode .tokbtns{display:none}
+.seat-head{min-width:0;overflow:hidden}
+.okbtn{padding:0 11px;font-size:13px}
+.seat.claiming{border-color:var(--ring);
+  box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 26%,transparent)}
+.seat.claiming .pname,.seat.claiming .score,.seat.claiming .pav,.seat.claiming .tl,
+.seat.claiming .chips,.seat.claiming .ccount,.seat.claiming .tokbtns{opacity:1}
+.seat[data-pos="bottom"]{width:var(--wlen);height:var(--thick);left:calc(50% - var(--wlen)/2);bottom:10px}
+.seat[data-pos="top"]{width:var(--wlen);height:var(--thick);left:calc(50% - var(--wlen)/2);top:10px;transform:rotate(180deg)}
+.seat[data-pos="left"]{width:var(--len);height:var(--thick);
+  left:calc(var(--thick)/2 - var(--len)/2 + 10px);top:calc(50% - var(--thick)/2);transform:rotate(90deg)}
+.seat[data-pos="right"]{width:var(--len);height:var(--thick);
+  left:calc(100% - var(--thick)/2 - var(--len)/2 - 10px);top:calc(50% - var(--thick)/2);transform:rotate(-90deg)}
+.seat[data-pos="left"],.seat[data-pos="right"]{--slotw:6px}
+.seat[data-pos="left"] .tcard .y,.seat[data-pos="right"] .tcard .y{font-size:clamp(9px,1.25vh,12px)}
+.seat[data-pos="left"] .tcard .t,.seat[data-pos="right"] .tcard .t{display:none}
+
+.seat-head{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.pname{font-weight:500;font-size:14px;letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:32%}
+.pav{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--border);background:var(--secondary)}
+.pav svg{width:15px;height:15px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tokwrap{margin-left:auto;display:flex;align-items:center;gap:7px}
+.chips{display:flex;align-items:center;gap:2px;padding:0}
+.chip{width:30px;height:30px;border-radius:50%;background:transparent;flex:0 0 auto;
+  border:1.5px dashed color-mix(in oklch,var(--muted-foreground) 42%,transparent)}
+.chip.on{border:none;filter:drop-shadow(0 2px 3px #000a)}
+.chip.on svg{display:block;width:30px;height:30px}
+.chips.tight{gap:0}
+.chips.tight .chip{margin-left:-15px}
+.chips.tight .chip:first-child{margin-left:0}
+.chips .chip+.chip{margin-left:-9px}
+.ccount{font-size:17px;font-weight:600;margin-left:5px;font-variant-numeric:tabular-nums;min-width:1ch}
+.tokbtns{display:flex;gap:4px}
+.score{margin-left:auto;font-size:12px;color:var(--muted-foreground);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.score b{font-size:14px;font-weight:600;color:var(--foreground)}
+
+.tl{flex:1 1 auto;display:flex;align-items:stretch;min-height:0}
+.slot{flex:0 0 var(--slotw);border-radius:var(--radius-sm);margin:2px 1px;transition:.15s;position:relative}
+.slot.live{background:var(--muted);border:1px dashed var(--border);flex-basis:26px}
+.slot.solo{flex:1 1 auto}
+.slot.chosen::after{content:none !important}
+.slot.live.solo::after{content:"tutaj";position:absolute;inset:0;display:grid;place-items:center;
+  font-size:11px;color:var(--muted-foreground);letter-spacing:.04em;overflow:hidden;white-space:nowrap}
+.slot.live:active{background:var(--ring)}
+.slot.chosen{background:var(--chip);border:1px solid var(--chip);flex-basis:10px}
+.slot.chosen.solo{flex:0 0 10px}
+.slot .bet{position:absolute;inset:auto 50% -8px;transform:translateX(50%);
+  width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  filter:drop-shadow(0 2px 3px #000a);z-index:3}
+.slot .bet svg{width:22px;height:22px;display:block}
+.slot .bet.win{animation:pulsebet 1s ease-in-out infinite}
+@keyframes pulsebet{0%,100%{transform:translateX(50%) scale(1)}50%{transform:translateX(50%) scale(1.35)}}
+.tcard{flex:0 0 calc((100% - (var(--tgt) + 1) * (var(--slotw) + 2px)) / var(--tgt));min-width:0;
+  border-radius:var(--radius-md);background:oklch(0.985 0 0);color:oklch(0.205 0 0);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:3px 2px;overflow:hidden}
+.tcard.ghostslot{background:transparent;border:1.5px dashed var(--border)}
+.tcard.down{background:var(--secondary);border:1px solid var(--ring);cursor:grab;
+  box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 22%,transparent)}
+.tcard.down .qm{font-size:clamp(13px,2.2vh,20px);font-weight:600;color:var(--foreground)}
+.tcard.fresh.good{box-shadow:0 0 0 2px var(--ok)}
+.tcard.fresh.bad{box-shadow:0 0 0 2px var(--destructive);opacity:.7}
+.ghost.gchip{background:none;border:none;box-shadow:none}
+.ghost.gchip svg{width:100%;height:100%;display:block}
+.okbtn{margin-left:6px}
+.tcard .y{font-weight:600;font-size:clamp(10px,1.65vh,15px);line-height:1;font-variant-numeric:tabular-nums}
+.tcard .t{font-size:8.5px;color:oklch(0.556 0 0);line-height:1.15;text-align:center;margin-top:2px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- ŚRODEK ---------- */
+#center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(32vw,27vh);display:flex;flex-direction:column;align-items:center;gap:5px;z-index:5}
+.deck{position:relative;width:100%;aspect-ratio:3/4;max-height:19vh}
+.deck .bk,.deck .fr{position:absolute;inset:0;border-radius:var(--radius-xl)}
+.deck .bk{background:
+   repeating-linear-gradient(45deg,oklch(1 0 0 / 4%) 0 5px,transparent 5px 10px),var(--secondary);
+   border:1px solid var(--border);display:grid;place-items:center;overflow:hidden}
+.deck .bk::after{content:"";position:absolute;inset:8px;border-radius:var(--radius-lg);
+  border:1px solid oklch(1 0 0 / 9%)}
+.deck .bk span{width:clamp(44px,9vh,66px);height:clamp(44px,9vh,66px);border-radius:50%;
+  border:1px solid oklch(1 0 0 / 12%);display:grid;place-items:center;background:oklch(1 0 0 / 3%)}
+.eq{display:flex!important;align-items:flex-end;justify-content:center;gap:3px;
+  height:clamp(18px,3.6vh,26px)}
+.eq i{width:3.5px;height:22%;border-radius:2px;background:var(--muted-foreground);transition:.25s}
+.deck.live .bk{cursor:grab;border-color:var(--ring);
+  box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 25%,transparent)}
+.deck.live .eq i{background:var(--foreground)}
+.deck.playing .eq i{background:var(--chip);animation:bars .78s ease-in-out infinite}
+.deck.playing .eq i:nth-child(1){animation-duration:.70s;animation-delay:-.15s}
+.deck.playing .eq i:nth-child(2){animation-duration:.94s;animation-delay:-.40s}
+.deck.playing .eq i:nth-child(3){animation-duration:.62s;animation-delay:-.05s}
+.deck.playing .eq i:nth-child(4){animation-duration:.86s;animation-delay:-.55s}
+.deck.playing .eq i:nth-child(5){animation-duration:.74s;animation-delay:-.25s}
+@keyframes bars{0%,100%{height:18%}50%{height:100%}}
+.ghost{position:fixed;z-index:999;pointer-events:none;border-radius:var(--radius-xl);
+  background:repeating-linear-gradient(45deg,oklch(1 0 0 / 4%) 0 5px,transparent 5px 10px),var(--secondary);
+  border:1px solid var(--ring);box-shadow:0 14px 34px #000a;opacity:.95}
+.slot.hot{background:var(--primary);border:1px solid var(--primary);
+  box-shadow:0 0 0 3px color-mix(in oklch,var(--primary) 30%,transparent)}
+.deck .bk.s2{transform:rotate(-2.5deg) translate(-4px,4px);z-index:-1;opacity:.5}
+.deck .bk.s3{transform:rotate(2.5deg) translate(4px,7px);z-index:-2;opacity:.25}
+.deck .fr{background:oklch(0.985 0 0);color:oklch(0.205 0 0);display:none;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:11px;gap:5px}
+.deck.flipped .fr{display:flex} .deck.flipped .bk{display:none}
+.fr .yr{font-size:clamp(28px,6.5vh,54px);font-weight:600;line-height:.95;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fr .ti{font-size:clamp(11px,1.7vh,15px);font-weight:500;line-height:1.25}
+.fr .ar{font-size:clamp(10px,1.5vh,13px);color:oklch(0.556 0 0)}
+.turn{font-size:14px;color:var(--muted-foreground);display:flex;align-items:center;gap:8px;
+  padding:6px 13px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
+.turn b{color:var(--foreground);font-weight:600}
+.turn .pav{width:22px;height:22px}
+.turn .pav svg{width:13px;height:13px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.msg{font-size:12.5px;text-align:center;line-height:1.5;max-width:32ch;
+  color:var(--muted-foreground);min-height:1.2em;white-space:pre-line}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--destructive)}
+.pile{font-size:12px;color:var(--muted-foreground);display:flex;align-items:center;gap:7px}
+
+.ovl{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:6vw;
+  background:color-mix(in oklch,var(--background) 72%,transparent);backdrop-filter:blur(5px)}
+.ovl.on{display:grid}
+.dlg{width:min(540px,100%);background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius-xl);padding:22px;box-shadow:0 20px 50px #000a}
+.dlg h3{margin:0 0 5px;font-size:18px;font-weight:600;letter-spacing:-.02em}
+.dlg p{margin:0 0 18px;font-size:13.5px;color:var(--muted-foreground)}
+.wholist{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.whob{flex:1 1 130px;display:flex;align-items:center;gap:10px;padding:11px;
+  border:1px solid var(--border);border-radius:var(--radius-lg);background:transparent;transition:.12s}
+.whob:active{background:var(--accent)}
+.whob.pick{border-color:var(--ring);background:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 28%,transparent)}
+.whob .pav{width:30px;height:30px}
+.whob .pav svg{width:16px;height:16px}
+.whob span{font-size:14px;font-weight:500}
+#over{position:fixed;inset:0;z-index:60;display:none;place-items:center;text-align:center;
+  background:color-mix(in oklch,var(--background) 92%,transparent);padding:6vw}
+#over.on{display:grid}
+#over h2{font-size:clamp(26px,5vw,40px);font-weight:600;letter-spacing:-.025em;margin:0 0 20px}
+#over ol{text-align:left;display:inline-block;font-size:15px;line-height:2;margin:0 0 28px;
+  color:var(--muted-foreground)}
+#over ol b{color:var(--foreground);font-weight:500}
+
+@media (max-aspect-ratio:1/1){
+  :root{--thick:15vh;--wlen:92vw}
+  .seat[data-pos="left"],.seat[data-pos="right"]{width:92vw;height:var(--thick);left:4vw;transform:none}
+  .seat[data-pos="left"]{top:calc(50% - var(--thick) - 46vh/2 + 6px)}
+  .seat[data-pos="right"]{top:calc(50% + 46vh/2 + 6px)}
+  #center{width:52vw}
+}
+</style>
+</head>
+<body>
+
+<div id="setup"><div class="wrap">
+  <div class="shead">
+    <h1>Stół</h1>
+    <div class="gid">rozgrywka <b id="gid"></b></div>
+  </div>
+
+  <div class="grp">
+    <label>Gracze</label>
+    <div id="pcards" class="pcards"></div>
+    <button id="addp" class="btn btn-outline btn-sm" style="margin-top:12px">Dodaj gracza</button>
+    <div class="hint">Kliknij awatar, żeby wylosować inny. Każdy gracz ma własną planszę przy swojej krawędzi — kolejno: dół, góra, lewo, prawo. Stół to środek.</div>
+  </div>
+
+  <div class="grp">
+    <label>Zasady</label>
+    <div class="row">
+      <div><span class="flab">Kart do wygranej</span><input id="tg" type="number" value="10" min="3" max="12"></div>
+      <div><span class="flab">Żetony na start</span><input id="tk" type="number" value="2" min="0"></div>
+      <div><span class="flab">Żetony w banku</span><input id="bk" type="number" value="40" min="5"></div>
+    </div>
+    <div class="scoring">
+      <span><b>1 pkt</b> karta na planszy</span><span class="sep"></span>
+      <span><b>0,5 pkt</b> żeton</span><span class="sep"></span>
+      <span><b>5 pkt</b> wygrana</span>
+    </div>
+    <div class="hint">Żeton zdobywa się za podanie tytułu albo wykonawcy. Można nim obstawić lepsze miejsce na cudzej planszy — a jeśli po odwróceniu karty oba miejsca okażą się poprawne, żeton wraca do właściciela.</div>
+  </div>
+
+  <div class="grp">
+    <label>Spotify <span style="font-weight:400;color:var(--muted-foreground)">— żeby plansza sama sterowała muzyką</span></label>
+    <div class="prow">
+      <input id="spcid" type="text" placeholder="Client ID z panelu Spotify" autocomplete="off">
+      <button id="spbtn" class="btn btn-outline">Połącz ze Spotify</button>
+    </div>
+    <div id="spst" class="prepst"></div>
+    <div class="hint">Jednorazowo. Adres do wpisania w panelu Spotify jako <b>Redirect URI</b>:
+      <code id="spru" style="color:var(--foreground)"></code></div>
+  </div>
+
+  <div class="grp">
+    <label>Playlista</label>
+    <div class="prow">
+      <input id="plurl" type="url" placeholder="https://open.spotify.com/playlist/..."
+             value="https://open.spotify.com/playlist/6M3PnZ8PmlR302wMznCcYr">
+      <button id="prep" class="btn btn-outline">Przygotuj playlistę</button>
+    </div>
+    <div id="prepst" class="prepst"></div>
+    <textarea id="dk" style="display:none">1965 | The Kinks | A Well Respected Man
+1971 | America | A Horse with No Name
+1972 | Mott the Hoople | All the Young Dudes
+2001 | The Moldy Peaches | Anyone Else But You
+1966 | Buffalo Springfield | For What It's Worth
+1979 | Neil Young & Crazy Horse | My My, Hey Hey (Out of the Blue)
+1973 | The Rolling Stones | Angie
+1971 | Elton John | Tiny Dancer
+1973 | Elton John | Candle in the Wind
+2013 | Paul McCartney | Queenie Eye
+1997 | The Rolling Stones | Saint of Me
+1981 | The Rolling Stones | Tops
+1967 | The Rolling Stones | She's a Rainbow
+1966 | The Beach Boys | Wouldn't It Be Nice
+1969 | The Beatles | Because
+1965 | The Beatles | Norwegian Wood
+1966 | The Beatles | Eleanor Rigby
+1967 | The Beatles | When I'm Sixty-Four
+1967 | The Beatles | Sgt. Pepper's Lonely Hearts Club Band
+1967 | The Beatles | I Am the Walrus
+1968 | The Beatles | Dear Prudence
+1970 | John Lennon | Mother
+1968 | Simon & Garfunkel | Mrs. Robinson
+1965 | The Who | My Generation
+1967 | The Turtles | Happy Together
+1967 | Procol Harum | A Whiter Shade of Pale
+1971 | Janis Joplin | Me and Bobby McGee
+1964 | Manfred Mann | Do Wah Diddy Diddy
+1967 | The Beatles | Strawberry Fields Forever
+1971 | John Lennon | Jealous Guy
+1975 | Fleetwood Mac | Landslide
+1967 | Nico | These Days
+1970 | Cat Stevens | Wild World
+1969 | Crosby, Stills & Nash | Helplessly Hoping
+1971 | Rod Stewart | Maggie May
+1972 | Johnny Nash | I Can See Clearly Now</textarea>
+    <input type="radio" name="src" value="deck" checked style="display:none">
+    <input id="inorder" type="checkbox" checked style="display:none">
+  </div>
+
+  <div class="hint" id="serr" style="color:var(--destructive);font-size:13.5px;margin-bottom:14px"></div>
+  <button class="go" id="start">Start</button>
+</div></div>
+
+<div id="table">
+  <div id="seats"></div>
+  <div id="center">
+    <div class="turn" id="turn"></div>
+    <div id="trk" style="display:none;align-items:center;gap:8px;font-size:12px;opacity:.6">
+      <button class="btn btn-icon" data-sync="-1">−</button>
+      <span>utwór <b id="trkn" style="color:var(--foreground);font-size:14px;font-weight:600"></b> playlisty</span>
+      <button class="btn btn-icon" data-sync="1">+</button>
+    </div>
+    <div class="deck" id="deck">
+      <div class="bk s3"></div><div class="bk s2"></div>
+      <div class="bk"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="fr">
+        <div class="yr"></div><div class="ti"></div><div class="ar"></div>
+      </div>
+    </div>
+    
+    <div class="ctrl" id="ctrl"></div>
+    <div class="msg" id="msg"></div>
+    <div id="yrbox" style="display:none;gap:6px;align-items:center">
+      <input id="yrin" type="number" placeholder="rok" style="width:92px;text-align:center">
+      <button id="yrok" class="btn btn-outline btn-sm">Ustaw rok</button>
+    </div>
+    <div class="pile" id="pile"></div>
+  </div>
+</div>
+
+<div id="who" class="ovl">
+  <div class="dlg">
+    <h3>Kto zaczyna?</h3>
+    <p>Wybierz gracza albo zdaj się na los.</p>
+    <div id="whoList" class="wholist"></div>
+    <button id="whoRand" class="btn btn-outline">Losuj</button>
+  </div>
+</div>
+
+<div id="over">
+  <div>
+    <h2>Koniec gry</h2>
+    <ol id="rank"></ol><br>
+    <button class="go" onclick="location.reload()">Jeszcze raz</button>
+  </div>
+</div>
+
+<audio id="au"></audio>
+<script>
+const $=s=>document.querySelector(s), POS=['bottom','top','left','right'];
+/* zgodnie ze wskazówkami zegara wokół stołu: 12 → 3 → 6 → 9 */
+const CW=['top','right','bottom','left'];
+function turnOrder(){
+  return S.players.map((_,i)=>i).sort((a,b)=>CW.indexOf(POS[a])-CW.indexOf(POS[b]));
+}
+function nextTurn(){
+  const o=turnOrder(), k=o.indexOf(S.turn);
+  return o[(k+1)%o.length];
+}
+const S={phase:'setup',players:[],turn:0,deck:[],current:null,place:null,bets:[],queue:[],fresh:null,target:10,pile:40,src:'deck',inorder:true,idx:0,plurl:'',playing:false};
+
+
+
+/* żeton: szrafka kasynowa */
+function chipSVG(hue){
+  const H=(hue===undefined?84.4:hue);
+  const face='oklch(0.68 0.17 '+H+')', lite='oklch(0.80 0.15 '+H+')', dark='oklch(0.38 0.11 '+H+')';
+  const id='g'+Math.random().toString(36).slice(2,8);
+  return '<svg viewBox="0 0 48 48" aria-hidden="true">'+
+   '<defs><radialGradient id="'+id+'" cx="38%" cy="30%" r="78%">'+
+     '<stop offset="0" stop-color="'+lite+'"/><stop offset="1" stop-color="'+face+'"/></radialGradient></defs>'+
+   '<circle cx="24" cy="25.5" r="22" fill="'+dark+'"/>'+                      /* krawędź od spodu */
+   '<circle cx="24" cy="24" r="22" fill="url(#'+id+')"/>'+
+   '<circle cx="24" cy="24" r="22" fill="none" stroke="'+dark+'" stroke-opacity=".45" stroke-width="1.2"/>'+
+   '<circle cx="24" cy="24" r="18.4" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="6.4" stroke-dasharray="6.2 8.6"/>'+
+   '<circle cx="24" cy="24" r="13.6" fill="none" stroke="'+dark+'" stroke-opacity=".40" stroke-width="1.3"/>'+
+   '<circle cx="24" cy="24" r="11.4" fill="'+lite+'" fill-opacity=".30"/>'+
+   '<circle cx="24" cy="24" r="6.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="2.6 3.4"/>'+
+   '</svg>';
+}
+
+
+/* ---------- Spotify: plansza jako pilot ---------- */
+const SP={cid:'',tok:null,exp:0};
+const SPRU=()=>location.origin+location.pathname;
+function b64url(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))
+  .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function spLoad(){
+  try{ SP.cid=localStorage.getItem('stol:cid')||'';
+       SP.tok=sessionStorage.getItem('stol:tok')||null;
+       SP.exp=+(sessionStorage.getItem('stol:exp')||0); }catch(e){}
+}
+const spOK=()=>!!SP.tok&&Date.now()<SP.exp;
+async function spConnect(){
+  const cid=(($('#spcid')||{}).value||'').trim();
+  if(!cid){ spSay('Najpierw wklej Client ID z panelu Spotify.',true); return; }
+  try{ localStorage.setItem('stol:cid',cid); }catch(e){}
+  const ver=b64url(crypto.getRandomValues(new Uint8Array(64)));
+  try{ sessionStorage.setItem('stol:ver',ver); }catch(e){}
+  const chal=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  const u=new URL('https://accounts.spotify.com/authorize');
+  u.search=new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:SPRU(),
+    code_challenge_method:'S256',code_challenge:chal,
+    scope:'user-modify-playback-state user-read-playback-state'}).toString();
+  location.href=u.toString();
+}
+async function spCallback(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('error')){ history.replaceState({},'',SPRU()); spSay('Spotify odmówił: '+q.get('error'),true); return; }
+  const code=q.get('code'); if(!code) return;
+  let ver='',cid='';
+  try{ ver=sessionStorage.getItem('stol:ver')||''; cid=localStorage.getItem('stol:cid')||''; }catch(e){}
+  try{
+    const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({grant_type:'authorization_code',code:code,
+        redirect_uri:SPRU(),client_id:cid,code_verifier:ver})});
+    const j=await r.json();
+    if(j.access_token){
+      try{ sessionStorage.setItem('stol:tok',j.access_token);
+           sessionStorage.setItem('stol:exp',String(Date.now()+(j.expires_in-60)*1000)); }catch(e){}
+      spLoad(); spSay('Połączono ze Spotify.');
+    } else spSay('Nie udało się połączyć: '+(j.error_description||j.error||'nieznany błąd'),true);
+  }catch(e){ spSay('Nie udało się połączyć: '+e.message,true); }
+  history.replaceState({},'',SPRU());
+}
+async function spCall(path,method,body){
+  if(!spOK()) throw new Error('Spotify niepołączone');
+  const r=await fetch('https://api.spotify.com/v1'+path,{method:method,
+    headers:Object.assign({Authorization:'Bearer '+SP.tok}, body?{'Content-Type':'application/json'}:{}),
+    body:body?JSON.stringify(body):undefined});
+  if(r.status===204) return null;
+  if(r.status===401){ SP.tok=null; throw new Error('sesja Spotify wygasła — połącz ponownie'); }
+  if(r.status===403) throw new Error('to wymaga Spotify Premium');
+  if(r.status===404) throw new Error('Spotify nie widzi aktywnego urządzenia — włącz odtwarzanie w aplikacji Spotify');
+  if(r.status===429) throw new Error('Spotify prosi o chwilę przerwy');
+  if(!r.ok) throw new Error('Spotify: błąd '+r.status);
+  const t=await r.text(); return t?JSON.parse(t):null;
+}
+const spPlay =()=>spCall('/me/player/play','PUT');
+const spPause=()=>spCall('/me/player/pause','PUT');
+const spNext =()=>spCall('/me/player/next','POST');
+function spSay(t,bad){ const e=$('#spst'); if(!e)return; e.textContent=t; e.className='prepst'+(bad?'':' ready'); }
+function spFail(e){ say('Spotify: '+(e&&e.message||e),'bad'); }
+
+/* ---------- ekran startowy ---------- */
+const ICONS=[
+ ['disc','<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/>'],
+ ['music','<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],
+ ['headphones','<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>'],
+ ['mic','<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>'],
+ ['radio','<circle cx="12" cy="12" r="2"/><path d="M4.93 19.07a10 10 0 0 1 0-14.14M7.76 16.24a6 6 0 0 1 0-8.49M16.24 7.76a6 6 0 0 1 0 8.49M19.07 4.93a10 10 0 0 1 0 14.14"/>'],
+ ['star','<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/>'],
+ ['heart','<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'],
+ ['zap','<path d="M13 2 4.1 12.9a1 1 0 0 0 .8 1.6H11l-1 7.5 8.9-10.9a1 1 0 0 0-.8-1.6H12Z"/>'],
+ ['moon','<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'],
+ ['sun','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'],
+ ['diamond','<path d="M12 2 2 12l10 10 10-10Z"/>'],
+ ['smile','<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>']
+];
+const HUES=[41,184,264,16,142,300,70,227];
+const SEATS=['dół','góra','lewo','prawo'];
+let PL=[{n:'Joanna',a:0,h:0},{n:'Dominika',a:1,h:1},{n:'Paulina',a:2,h:2},{n:'Ola',a:3,h:4}];
+const used=()=>PL.map(p=>p.a+'|'+p.h);
+function roll(i){
+  for(let t=0;t<40;t++){
+    const a=Math.random()*ICONS.length|0, h=Math.random()*HUES.length|0;
+    if(!used().includes(a+'|'+h)){PL[i].a=a;PL[i].h=h;return;}
+  }
+  PL[i].a=Math.random()*ICONS.length|0; PL[i].h=Math.random()*HUES.length|0;
+}
+function avSVG(p){
+  const c='oklch(0.78 0.14 '+HUES[p.h]+')';
+  return '<svg viewBox="0 0 24 24" stroke="'+c+'">'+ICONS[p.a][1]+'</svg>';
+}
+function drawPlayers(){
+  $('#pcards').innerHTML=PL.map((p,i)=>
+    '<div class="pcard">'+
+      '<button class="av" data-roll="'+i+'" title="wylosuj inny">'+avSVG(p)+'</button>'+
+      '<input data-name="'+i+'" value="'+p.n.replace(/"/g,'&quot;')+'" placeholder="imię" maxlength="18">'+
+      (PL.length>2?'<button class="rmp" data-rm="'+i+'">×</button>':'')+
+    '</div>').join('');
+  $('#addp').style.display=PL.length>=4?'none':'';
+}
+$('#pcards').addEventListener('click',e=>{
+  const r=e.target.closest('[data-roll]'); if(r){roll(+r.dataset.roll);drawPlayers();
+spLoad();
+(function(){
+  const ru=$('#spru'); if(ru) ru.textContent=SPRU();
+  if(SP.cid&&$('#spcid')) $('#spcid').value=SP.cid;
+  const bt=$('#spbtn'); if(bt) bt.onclick=spConnect;
+  spCallback().then(()=>{ if(spOK()) spSay('Połączono ze Spotify — plansza będzie sterować odtwarzaniem.'); });
+  if(spOK()) spSay('Połączono ze Spotify.');
+})();return;}
+  const d=e.target.closest('[data-rm]'); if(d){PL.splice(+d.dataset.rm,1);drawPlayers();
+spLoad();
+(function(){
+  const ru=$('#spru'); if(ru) ru.textContent=SPRU();
+  if(SP.cid&&$('#spcid')) $('#spcid').value=SP.cid;
+  const bt=$('#spbtn'); if(bt) bt.onclick=spConnect;
+  spCallback().then(()=>{ if(spOK()) spSay('Połączono ze Spotify — plansza będzie sterować odtwarzaniem.'); });
+  if(spOK()) spSay('Połączono ze Spotify.');
+})();}
+});
+$('#pcards').addEventListener('input',e=>{
+  const n=e.target.closest('[data-name]'); if(n) PL[+n.dataset.name].n=n.value;
+});
+$('#addp').onclick=()=>{ if(PL.length<4){const p={n:'',a:0,h:0};PL.push(p);roll(PL.length-1);drawPlayers();
+spLoad();
+(function(){
+  const ru=$('#spru'); if(ru) ru.textContent=SPRU();
+  if(SP.cid&&$('#spcid')) $('#spcid').value=SP.cid;
+  const bt=$('#spbtn'); if(bt) bt.onclick=spConnect;
+  spCallback().then(()=>{ if(spOK()) spSay('Połączono ze Spotify — plansza będzie sterować odtwarzaniem.'); });
+  if(spOK()) spSay('Połączono ze Spotify.');
+})();} };
+
+/* numer rozgrywki: data pauzami + licznik dnia */
+(function(){
+  const d=new Date(), iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  let n=1;
+  try{ const k='stol:'+iso; n=(parseInt(localStorage.getItem(k)||'0',10)||0)+1; localStorage.setItem(k,String(n)); }catch(e){}
+  window.GID=iso+' — '+n; $('#gid').textContent=window.GID;
+})();
+
+/* przygotowanie playlisty */
+$('#prep').onclick=()=>{
+  const url=($('#plurl').value||'').trim();
+  const st=$('#prepst');
+  if(!/^https?:\/\/open\.spotify\.com\/playlist\//.test(url)){
+    st.className='prepst'; st.textContent='To nie wygląda na link do playlisty Spotify.'; return; }
+  const d=parseDeck($('#dk').value);
+  if(!d.length){ st.className='prepst'; st.textContent='Talia jest pusta.'; return; }
+  const ys=d.map(x=>x.year);
+  st.className='prepst ready';
+  st.textContent='Talia gotowa: '+d.length+' kart, lata '+Math.min(...ys)+'–'+Math.max(...ys)+
+                 '. Tytuły są ukryte — zobaczycie je dopiero na stole.';
+};
+drawPlayers();
+spLoad();
+(function(){
+  const ru=$('#spru'); if(ru) ru.textContent=SPRU();
+  if(SP.cid&&$('#spcid')) $('#spcid').value=SP.cid;
+  const bt=$('#spbtn'); if(bt) bt.onclick=spConnect;
+  spCallback().then(()=>{ if(spOK()) spSay('Połączono ze Spotify — plansza będzie sterować odtwarzaniem.'); });
+  if(spOK()) spSay('Połączono ze Spotify.');
+})();
+
+/* ---------- setup ---------- */
+$('#start').onclick=()=>{
+  const names=PL.map(p=>(p.n||'').trim()).filter(Boolean);
+  const err=t=>{$('#serr').textContent=t;};
+  if(names.length<2){err('Potrzeba przynajmniej dwóch graczy.');return;}
+  const tk=+$('#tk').value||0;
+  S.players=names.map((n,i)=>({name:n,tokens:tk,tl:[],won:false,av:PL[i]}));
+  S.target=+$('#tg').value||10;
+  const bank=+$('#bk').value||40;
+  S.pile=bank-names.length*tk;
+  if(S.pile<0){err('W banku jest za mało żetonów: '+names.length+' graczy po '+tk+' to '+(names.length*tk)+', a bank ma '+bank+'.');return;}
+  S.src=document.querySelector('input[name=src]:checked').value;
+  S.inorder=$('#inorder').checked; S.plurl=($('#plurl').value||'').trim();
+  S.deck=S.src==='spotify'?[]:parseDeck($('#dk').value);
+  if(S.src!=='spotify'&&S.deck.length<names.length+3){err('Za mało utworów w talii — potrzeba co najmniej '+(names.length+3)+'.');return;}
+  if(!S.inorder) shuffle(S.deck);
+  // każdy dostaje kartę startową
+  // stół startuje pusty — nikt nie ma żadnej karty
+  document.documentElement.style.setProperty('--tgt',S.target);
+  if(S.deck.some(d=>d.fromAlbum)) S.albumYears=true;
+  S.phase='idle'; $('#setup').style.display='none'; $('#table').classList.add('on');
+  buildSeats(); render(); showWho();
+};
+
+/* ---------- wczytywanie talii: format z kreskami albo CSV z Exportify ---------- */
+function csvRows(text){            // CSV z cudzysłowami i przecinkami w polach
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(cell); cell=''; }
+    else if(c==='\n'||c==='\r'){ if(cell!==''||row.length){row.push(cell);rows.push(row);row=[];cell='';}
+      if(c==='\r'&&text[i+1]==='\n') i++; }
+    else cell+=c;
+  }
+  if(cell!==''||row.length){row.push(cell);rows.push(row);}
+  return rows;
+}
+function parseDeck(text){
+  text=text.trim(); if(!text) return [];
+  const first=text.split('\n')[0].toLowerCase();
+  // CSV, jeśli nagłówek wygląda jak eksport playlisty
+  if(first.includes(',')&&/track name|album release date|nazwa utworu/.test(first)){
+    const rows=csvRows(text); if(rows.length<2) return [];
+    const head=rows[0].map(h=>h.trim().toLowerCase());
+    const col=(...keys)=>head.findIndex(h=>keys.some(k=>h.includes(k)));
+    const iT=col('track name','nazwa utworu','title'),
+          iA=col('artist name','wykonawca','artist'),
+          iD=col('album release date','release date','data wydania'),
+          iU=col('track uri','track url','uri');
+    if(iT<0||iD<0) return [];
+    return rows.slice(1).map(r=>{
+      const y=parseInt(String(r[iD]||'').slice(0,4),10); if(!y) return null;
+      const uri=iU>=0?String(r[iU]||''):'';
+      return {year:y, artist:(iA>=0?r[iA]:'')||'', title:r[iT]||'',
+              url:uri.startsWith('spotify:track:')?'https://open.spotify.com/track/'+uri.slice(14):uri,
+              fromAlbum:true};
+    }).filter(Boolean);
+  }
+  // format: rok | wykonawca | tytuł | link
+  return text.split('\n').map(l=>{
+    const p=l.split('|').map(x=>x.trim());
+    const y=parseInt(p[0],10); if(!y||p.length<3) return null;
+    return {year:y,artist:p[1],title:p[2],url:p[3]||''};
+  }).filter(Boolean);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}}
+
+/* ---------- seats ---------- */
+function buildSeats(){
+  $('#seats').innerHTML=S.players.map((p,i)=>`
+    <div class="seat" data-pos="${POS[i]}" data-i="${i}">
+      <div class="seat-head">
+        <span class="pav">${avSVG(p.av||{a:0,h:i%8})}</span>
+        <span class="pname">${esc(p.name)}</span>
+        <span class="score" data-sc="${i}"></span>
+        <span class="tokwrap">
+          <span class="chips" data-chips="${i}"></span>
+          <b class="ccount" data-cc="${i}"></b>
+          <span class="tokbtns"><button class="btn btn-icon" data-tok="${i}" data-d="-1">−</button><button class="btn btn-icon" data-tok="${i}" data-d="1">+</button></span>
+          <button class="btn btn-default btn-sm okbtn" data-ok="${i}" style="display:none">Gotowe</button>
+          <button class="btn btn-sm okbtn" data-bet="${i}" style="display:none"></button>
+          <button class="btn btn-ghost btn-sm okbtn" data-out="${i}" style="display:none">Rezygnuję</button>
+        </span>
+      </div>
+      <div class="tl" data-tl="${i}"></div>
+    </div>`).join('');
+  $('#seats').addEventListener('click',e=>{
+    const t=e.target.closest('[data-tok]');
+    if(t){moveToken(+t.dataset.tok,+t.dataset.d);return;}
+    if(e.target.closest('[data-ok]')){ confirmPlace(); return; }
+    const bb=e.target.closest('[data-bet]');
+    if(bb){ joinQueue(+bb.dataset.bet); return; }
+    if(e.target.closest('[data-out]')){ dropOut(); return; }
+    const d=e.target.closest('.tcard.down');
+    if(d&&S.phase==='betting'){
+      if(claimer()!==null){ say(S.players[claimer()].name+' właśnie obstawia — poczekajcie.','bad'); render(); return; }
+      reveal();
+    }
+  });
+}
+function moveToken(i,d){
+  const p=S.players[i];
+  if(d>0){ if(S.pile<=0)return; p.tokens++; S.pile--; }
+  else { if(p.tokens<=0)return; p.tokens--; S.pile++; }
+  render();
+}
+
+
+/* ---------- Spotify: co teraz leci ---------- */
+let MCP=undefined;
+async function mcpOnce(){ if(MCP===undefined) MCP=await claude.use('mcp').catch(()=>null); return MCP; }
+function cleanTitle(t){
+  return String(t)
+    .replace(/\s*[-–]\s*(remaster(ed)?|single version|radio edit|mono|stereo|live|.*version|.*mix)\b.*$/i,'')
+    .replace(/\s*\((feat|ft)\.?[^)]*\)/ig,'')
+    .replace(/\s*\[[^\]]*\]/g,'')
+    .replace(/\s*[-–]\s*(feat|ft)\.?.*$/i,'')
+    .trim();
+}
+async function yearFromMB(title,artist){
+  const q='recording:"'+cleanTitle(title).replace(/"/g,'')+'" AND artist:"'+String(artist).replace(/"/g,'')+'"';
+  const r=await fetch('https://musicbrainz.org/ws/2/recording/?query='+encodeURIComponent(q)+'&fmt=json&limit=15',
+                      {headers:{Accept:'application/json'}});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  const years=(j.recordings||[]).filter(x=>(x.score||0)>=85)
+    .map(x=>x['first-release-date']||'').filter(d=>/^\d{4}/.test(d))
+    .map(d=>parseInt(d.slice(0,4),10));
+  if(!years.length) throw new Error('brak dopasowania');
+  return Math.min.apply(null,years);
+}
+let SAMPLE=undefined;
+async function yearFromClaude(title,artist,album){
+  if(SAMPLE===undefined) SAMPLE=await claude.use('sample').catch(()=>null);
+  if(!SAMPLE) throw new Error('brak dostępu do Claude');
+  const v=await SAMPLE.json(
+    'W którym roku PIERWOTNIE wydano ten utwór? Nie rok wznowienia, remasteru ani składanki — rok pierwszego wydania nagrania.\n'+
+    'Wykonawca: '+artist+'\nTytuł: '+title+(album?'\nAlbum, z którego teraz leci: '+album:'')+'\n\n'+
+    'Odpowiedz wyłącznie obiektem JSON: {"year": <liczba czterocyfrowa>, "sure": <true jeśli jesteś pewien, false jeśli zgadujesz>}. '+
+    'Jeśli nie wiesz, zwróć {"year": null, "sure": false}.',
+    {webSearch:true, modelTier:'default', cache:true});
+  const y=v&&typeof v.year==='number'?v.year:null;
+  if(!y||y<1850||y>2100) throw new Error('Claude nie zna tego utworu');
+  return {year:y, sure:!!(v&&v.sure)};
+}
+async function lookupYear(title,artist,album){
+  const tried=[];
+  try{ return {year:await yearFromMB(title,artist), src:'MusicBrainz', sure:true}; }
+  catch(e){ tried.push('MusicBrainz: '+(e&&e.message||e)); }
+  try{ const r=await yearFromClaude(title,artist,album);
+       return {year:r.year, src:'Claude'+(r.sure?'':' — niepewne'), sure:r.sure}; }
+  catch(e){ tried.push('Claude: '+(e&&e.message||e)); }
+  throw new Error(tried.join(' · '));
+}
+async function fromSpotify(){
+  say('Pytam Spotify, co leci…');
+  const mcp=await mcpOnce();
+  if(!mcp){ say('Nie mam dostępu do connectora Spotify w tej przeglądarce. Wpisz rok ręcznie albo użyj wklejonej talii.','bad'); return; }
+  let e;
+  try{
+    const res=await mcp.callTool('Spotify','get_currently_playing',{});
+    e=(res&&res.payload&&res.payload.currently_playing_entity)||null;
+  }catch(err){ say('Spotify odmówił: '+(err&&err.message||err),'bad'); return; }
+  if(!e){ say('Nic teraz nie gra — włącz odtwarzanie w Spotify i spróbuj ponownie.','bad'); return; }
+  if(S.lastUri&&e.uri===S.lastUri){ say('To wciąż ten sam utwór — przeskocz w Spotify do następnego.','bad'); return; }
+  S.lastUri=e.uri;
+  const title=e.name||'?', artist=(e.creators&&e.creators[0]&&e.creators[0].name)||'?';
+  S.current={year:null,title:title,artist:artist,url:e.url||'',album:(e.parent&&e.parent.name)||''};
+  S.place=null; S.bets=[]; S.armed=null; S.phase='placing';
+  $('#deck').classList.remove('flipped'); render(); say('Słuchajcie. Szukam roku w tle…');
+  try{
+    const r=await lookupYear(title,artist,S.current.album);
+    S.current.year=r.year; S.current.src=r.src;
+    say(S.players[S.turn].name+' wskazuje miejsce na swojej osi.'+(r.sure?'':' (rok niepewny — sprawdźcie po odwróceniu)'));
+  }catch(err){
+    S.current.year=null; S.lastErr=String(err&&err.message||err);
+    say('Nie udało się ustalić roku. Wpisz go poniżej.\n'+S.lastErr,'bad');
+  }
+  render();
+}
+
+
+/* ---------- kto zaczyna ---------- */
+function showWho(){
+  $('#whoList').innerHTML=S.players.map((p,i)=>
+    '<button class="whob" data-who="'+i+'"><span class="pav">'+avSVG(p.av||{a:0,h:i%8})+'</span>'+
+    '<span>'+esc(p.name)+'</span></button>').join('');
+  $('#who').classList.add('on');
+}
+function setStart(i){
+  S.turn=i; $('#who').classList.remove('on');
+  say(S.players[i].name+' zaczyna. Dotknij karty albo naciśnij Play.');
+  render();
+}
+$('#whoList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-who]'); if(b) setStart(+b.dataset.who);
+});
+$('#whoRand').onclick=()=>{
+  const btns=[...document.querySelectorAll('.whob')];
+  if(!btns.length) return;
+  const win=Math.random()*S.players.length|0;
+  let k=0; const total=12+win;
+  $('#whoRand').disabled=true;
+  const tick=()=>{
+    btns.forEach(b=>b.classList.remove('pick'));
+    btns[k%btns.length].classList.add('pick');
+    if(k++<total) setTimeout(tick, 70+k*9);
+    else setTimeout(()=>{ $('#whoRand').disabled=false; setStart((k-1)%btns.length); }, 450);
+  };
+  tick();
+};
+
+/* ---------- przebieg rundy: Play → przekładaj → Gotowe → odwróć ---------- */
+function draw(){
+  if(S.src==='spotify') return fromSpotify();
+  if(S.inorder?S.idx>=S.deck.length:!S.deck.length){say('Talia się skończyła.');return;}
+  S.current=S.inorder?S.deck[S.idx++]:S.deck.pop();
+  S.place=null; S.bets=[]; S.queue=[]; S.playing=true; S.phase='placing';
+  $('#deck').classList.remove('flipped'); render();
+  say('Leci utwór. '+S.players[S.turn].name+': przeciągnij kartę na swoją planszę. Możesz ją przekładać do woli.');
+}
+function valid(tl,k,y){
+  const lo=k>0?tl[k-1].year:-Infinity, hi=k<tl.length?tl[k].year:Infinity;
+  return y>=lo&&y<=hi;
+}
+function confirmPlace(){
+  if(S.place===null) return;
+  S.phase='betting';
+  const p=S.players[S.turn];
+  const wolne=p.tl.length+1-1;   // wszystkie miejsca minus zajęte przez kartę
+  say(wolne>0
+    ? 'Miejsce zatwierdzone. Pozostali mogą przeciągnąć swój żeton na planszę '+p.name+
+      ', albo dotknijcie karty, żeby ją odwrócić.'
+    : 'Pierwsza karta na planszy — nie ma czego obstawiać. Dotknijcie karty, żeby ją odwrócić.');
+  render();
+}
+function reveal(){
+  if(S.phase!=='betting'&&S.phase!=='placed') return;
+  if(S.queue.length){ say('Najpierw dokończcie obstawianie.','bad'); return; }
+  if(!S.current||S.current.year==null){ say('Najpierw podaj rok utworu.','bad'); return; }
+  stop(); S.phase='revealed'; S.fresh=S.current;
+  const p=S.players[S.turn], y=S.current.year;
+  const ok=valid(p.tl,S.place,y);
+  const good=S.bets.filter(b=>valid(p.tl,b.slot,y));
+  S.outcome={ok:ok,winner:null,returned:[]};
+  const m=[];
+  if(ok){
+    p.tl.splice(S.place,0,S.current);
+    S.bets.forEach(b=>{ if(b.slot>S.place) b.slot++; });   // żetony zostają w swoich szczelinach
+    S.outcome.winner=S.turn;
+    m.push('✓ '+p.name+' trafiła — karta zostaje u niej.');
+    good.forEach(b=>{ S.outcome.returned.push(b.p);
+      m.push('↩︎ '+S.players[b.p].name+': to miejsce też poprawne — żeton wraca.'); });
+    S.bets.filter(b=>!good.includes(b)).forEach(b=>m.push('– '+S.players[b.p].name+' obstawiła źle.'));
+  } else if(good.length){
+    const w=good[0], q=S.players[w.p];
+    S.outcome.winner=w.p;
+    q.tl.push(S.current); q.tl.sort((a,b)=>a.year-b.year);
+    m.push('✗ '+p.name+' spudłowała.');
+    m.push('★ '+q.name+' obstawiła dobrze — karta przechodzi na jej planszę.');
+    good.slice(1).forEach(b=>m.push('★ '+S.players[b.p].name+' też trafiła, ale pierwsza była '+q.name+'.'));
+  } else {
+    m.push('✗ '+p.name+' spudłowała. Nikt nie obstawił poprawnie — karta przepada.');
+  }
+  S.outcome.returned.forEach(i=>{ if(S.pile>0){S.players[i].tokens++; S.pile--;} });
+  say(m.join('\n'),ok?'ok':'bad'); render();
+}
+function nextRound(){
+  const winner=S.players.find(x=>x.tl.length>=S.target);
+  if(winner){ winner.won=true; finish(); return; }
+  S.current=null; S.place=null; S.bets=[]; S.queue=[]; S.outcome=null; S.fresh=null; S.playing=false;
+  S.turn=nextTurn(); S.phase='idle';
+  $('#deck').classList.remove('flipped'); say(''); render();
+}
+function finish(){
+  S.phase='over';
+  const r=S.players.map(p=>({n:p.name,pts:p.tl.length+p.tokens*0.5+(p.won?5:0),c:p.tl.length,t:p.tokens,w:p.won}))
+    .sort((a,b)=>b.pts-a.pts);
+  $('#rank').innerHTML=r.map(x=>`<li><b>${esc(x.n)}</b> — ${x.pts} pkt
+     <span style="opacity:.55;font-size:.85em">(${x.c} kart${x.w?' + wygrana':''}, ${x.t} żet.)</span></li>`).join('');
+  $('#over').classList.add('on');
+}
+
+/* ---------- audio ---------- */
+function hasAudio(){ const u=S.current&&S.current.url; return !!u&&/\.(mp3|m4a|ogg|wav|aac)(\?|$)/i.test(u); }
+function togglePlay(){
+  if(spOK()){ (S.playing?spPause():spPlay()).then(()=>{S.playing=!S.playing;render();}).catch(spFail); return; }
+  const a=$('#au');
+  if(hasAudio()){
+    if(a.paused){ if(a.src!==S.current.url) a.src=S.current.url; a.play().catch(()=>{}); S.playing=true; }
+    else { a.pause(); S.playing=false; }
+  } else { S.playing=!S.playing; }
+  render();
+}
+function stop(){
+  if(spOK()){ spPause().catch(()=>{}); }
+  const a=$('#au'); a.pause(); try{a.currentTime=0;}catch(e){} S.playing=false; render();
+}
+
+
+/* ---------- przeciąganie: karta i żetony ---------- */
+let DRAG=null;
+function nearestSlot(x,y,max){
+  let best=null,bd=max*max;
+  document.querySelectorAll('.slot.live').forEach(s=>{
+    const r=s.getBoundingClientRect();
+    const dx=x-(r.left+r.width/2), dy=y-(r.top+r.height/2), d=dx*dx+dy*dy;
+    if(d<bd){bd=d;best=s;}
+  });
+  return best;
+}
+function moveDrag(x,y){
+  if(!DRAG) return;
+  DRAG.g.style.left=(x-DRAG.w/2)+'px'; DRAG.g.style.top=(y-DRAG.h/2)+'px';
+  DRAG.g.style.visibility='hidden';
+  const el=document.elementFromPoint(x,y);
+  DRAG.g.style.visibility='';
+  const slot=((el&&el.closest)?el.closest('.slot.live'):null) || nearestSlot(x,y,110);
+  if(DRAG.hot&&DRAG.hot!==slot) DRAG.hot.classList.remove('hot');
+  if(slot){slot.classList.add('hot');DRAG.hot=slot;} else DRAG.hot=null;
+}
+function startDrag(e,kind,fromEl,payload){
+  const r=fromEl.getBoundingClientRect();
+  const g=document.createElement('div');
+  g.className='ghost'+(kind==='chip'?' gchip':'');
+  g.style.width=r.width+'px'; g.style.height=r.height+'px';
+  if(kind==='chip') g.innerHTML=payload.svg;
+  document.body.appendChild(g);
+  DRAG={g,w:r.width,h:r.height,hot:null,kind,payload};
+  moveDrag(e.clientX,e.clientY);
+}
+function dropDrag(){
+  if(!DRAG) return;
+  const hot=DRAG.hot, kind=DRAG.kind, payload=DRAG.payload;
+  DRAG.g.remove(); if(hot) hot.classList.remove('hot');
+  DRAG=null;
+  if(!hot){
+    say(kind==='card'
+      ? S.players[S.turn].name+': kartę kładzie się na swojej planszy.'
+      : 'Za daleko od planszy '+S.players[S.turn].name+' — przeciągnij żeton bliżej osi.','bad');
+    render(); return;
+  }
+  const pi=+hot.dataset.p, k=+hot.dataset.k;
+  if(pi!==S.turn) return;
+  if(kind==='card'){
+    S.place=k; S.phase='placed';
+    say('Możesz ją jeszcze przekładać. Kiedy jesteś pewna — naciśnij Gotowe na swojej planszy.');
+    render();
+  } else {
+    if(k===S.place){ say('Tu leży karta '+S.players[S.turn].name+' — wybierz inne miejsce.','bad'); return; }
+    if(S.bets.some(x=>x.slot===k)){ say('Na tym miejscu leży już czyjś żeton.','bad'); return; }
+    S.players[payload.p].tokens--; S.pile++;
+    S.bets.push({p:payload.p,slot:k});
+    S.queue.shift();
+    const nx=claimer();
+    say(S.players[payload.p].name+' obstawiła.'+(nx!==null?' Teraz '+S.players[nx].name+'.':' Dotknijcie karty, żeby ją odwrócić.'));
+    render();
+  }
+}
+document.addEventListener('pointerdown',e=>{
+  if(DRAG) return;
+  if(e.target.closest('#deck') && S.phase==='placing'){ e.preventDefault(); return startDrag(e,'card',$('#deck')); }
+  const held=e.target.closest('.tcard.down');
+  if(held && (S.phase==='placing'||S.phase==='placed')){ e.preventDefault(); return startDrag(e,'card',held); }
+  const chip=e.target.closest('.chip.on');
+  if(chip && S.phase==='betting'){
+    const seat=chip.closest('.seat'); if(!seat) return;
+    const i=+seat.dataset.i;
+    if(i!==claimer()){ if(i!==S.turn) say('Najpierw naciśnij „Obstaw" na swojej planszy.','bad'); return; }
+    e.preventDefault(); startDrag(e,'chip',chip,{p:i,svg:chip.innerHTML});
+  }
+});
+document.addEventListener('pointermove',e=>{ if(DRAG) moveDrag(e.clientX,e.clientY); });
+document.addEventListener('pointerup',dropDrag);
+document.addEventListener('pointercancel',dropDrag);
+$('#deck').addEventListener('click',()=>{ if(S.phase==='idle') draw(); });
+
+function mineOK(i){ return i===S.turn&&S.phase==='placed'&&S.place!==null; }
+const claimer=()=>S.queue.length?S.queue[0]:null;
+function joinQueue(i){
+  if(S.phase!=='betting'||i===S.turn) return;
+  if(S.players[i].tokens<1){ say(S.players[i].name+' nie ma żetonu.','bad'); render(); return; }
+  if(S.queue.includes(i)) return;
+  if(S.bets.some(x=>x.p===i)){ say(S.players[i].name+' już obstawiła w tej rundzie.','bad'); render(); return; }
+  S.queue.push(i);
+  say(S.queue.length===1
+    ? S.players[i].name+' obstawia — przeciągnij swój żeton na planszę '+S.players[S.turn].name+'. Żeton zostaje tam do odwrócenia karty.'
+    : S.players[i].name+' w kolejce, miejsce '+S.queue.length+'.');
+  render();
+}
+function dropOut(){
+  const i=claimer(); if(i===null) return;
+  S.queue.shift();
+  const nx=claimer();
+  say(S.players[i].name+' rezygnuje.'+(nx!==null?' Teraz '+S.players[nx].name+'.':''));
+  render();
+}
+/* ---------- render ---------- */
+function render(){
+  S.players.forEach((p,i)=>{
+    const act=(i===S.turn&&S.phase!=='idle'&&S.phase!=='setup');
+    const seat=document.querySelector(`.seat[data-i="${i}"]`);
+    seat.classList.toggle('active',act);
+    seat.classList.toggle('dim',!act&&S.phase!=='idle');
+    seat.classList.toggle('claiming',S.phase==='betting'&&claimer()===i);
+    seat.classList.toggle('betmode',S.phase==='betting'&&i!==S.turn);
+    const ch=document.querySelector(`[data-chips="${i}"]`);
+    ch.classList.toggle('tight',p.tokens>5);
+    ch.innerHTML=p.tokens>0
+      ? Array.from({length:Math.min(p.tokens,10)},()=>'<i class="chip on">'+chipSVG(HUES[(p.av&&p.av.h)||0])+'</i>').join('')
+      : '<i class="chip"></i>';
+    document.querySelector(`[data-cc="${i}"]`).textContent=p.tokens;
+    const okb=document.querySelector(`[data-ok="${i}"]`);
+    if(okb) okb.style.display=(mineOK(i)?'':'none');
+    const bb=document.querySelector(`[data-bet="${i}"]`), ob=document.querySelector(`[data-out="${i}"]`);
+    if(bb){
+      const head=claimer();
+      if(S.phase!=='betting'||i===S.turn){ bb.style.display='none'; ob.style.display='none'; }
+      else if(head===i){
+        bb.style.display=''; ob.style.display='';
+        bb.textContent='Przeciągnij żeton →';
+        bb.className='btn btn-sm okbtn btn-default'; bb.disabled=true;
+      } else {
+        ob.style.display='none';
+        const pos=S.queue.indexOf(i), juz=S.bets.some(x=>x.p===i);
+        bb.style.display=(juz||p.tokens>0||pos>=0)?'':'none';
+        bb.textContent=juz?'Obstawiła':(pos>=0?('W kolejce · '+(pos+1)):('Obstaw dla: '+S.players[S.turn].name));
+        bb.className='btn btn-sm okbtn '+(juz||pos>=0?'btn-ghost':'btn-default');
+        bb.disabled=juz||pos>=0;
+      }
+    }
+    document.querySelector(`[data-sc="${i}"]`).innerHTML=
+      `<b>${p.tl.length+p.tokens*0.5}</b> pkt · ${p.tl.length}/${S.target}`;
+    // timeline
+    const mine=(i===S.turn);
+    const canPlace=mine&&(S.phase==='placing'||S.phase==='placed');
+    const canBet=(S.phase==='betting')&&mine&&claimer()!==null;
+    let h='';
+    for(let k=0;k<=p.tl.length;k++){
+      const bet=S.bets.find(b=>b.slot===k);
+      
+      const hot=(canPlace||canBet);
+      h+=`<div class="slot ${hot?'live':''} ${p.tl.length===0&&hot?'solo':''}"
+            data-p="${i}" data-k="${k}">${bet?`<span class="bet ${S.outcome&&S.outcome.winner===bet.p?'win':''}">${chipSVG(HUES[(S.players[bet.p].av&&S.players[bet.p].av.h)||0])}</span>`
+       :''}</div>`;
+      // karta zakryta, jeśli gracz wskazał tu miejsce
+      if(mine&&S.place===k&&S.current&&S.phase!=='revealed')
+        h+=`<div class="tcard down" data-hold="1"><span class="qm">?</span></div>`;
+      if(k<p.tl.length){const c=p.tl[k];
+        const fr=(c===S.fresh)?' fresh '+(S.outcome&&S.outcome.winner===i?'good':'bad'):'';
+        h+=`<div class="tcard${fr}"><span class="y">${c.year}</span><span class="t">${esc(c.title)}</span></div>`;}
+    }
+    // obrysy pozostałych miejsc do zdobycia
+    const left=S.target-p.tl.length-((mine&&S.current)?1:0);
+    for(let g=0;g<Math.max(left,0);g++) h+='<div class="tcard ghostslot"></div>';
+    document.querySelector(`[data-tl="${i}"]`).innerHTML=h;
+  });
+  const cur=S.players[S.turn];
+  $('#turn').innerHTML=`<span class="pav">${avSVG(cur.av||{a:0,h:S.turn%8})}</span> kolej: <b>${esc(cur.name)}</b>`;
+  $('#deck').classList.toggle('live',S.phase==='placing');
+  $('#deck').classList.toggle('playing',!!S.playing&&S.phase!=='idle'&&S.phase!=='revealed');
+  const f=$('#deck .fr');
+  if(S.current&&S.phase==='revealed'){
+    f.querySelector('.yr').textContent=S.current.year;
+    f.querySelector('.ti').textContent=S.current.title;
+    f.querySelector('.ar').textContent=S.current.artist+(S.current.src?'  ·  '+S.current.src:'');
+  }
+  $('#pile').innerHTML=`<i class="chip on">`+chipSVG()+`</i> bank: ${S.pile} żetonów · `+(S.src==='spotify'?'źródło: Spotify':`talia: ${S.deck.length} kart`)+(S.albumYears?` · <span style="color:var(--gold)">lata z albumów — sprawdź składanki</span>`:'');
+  const inOrd=S.inorder&&S.src!=='spotify';
+  $('#trk').style.display=inOrd?'flex':'none';
+
+  if(inOrd) $('#trkn').textContent=Math.min(S.idx+(S.phase==='idle'?1:0),S.deck.length)||1;
+  const needYear=(S.phase==='placing'||S.phase==='betting')&&S.current&&S.current.year==null;
+  $('#yrbox').style.display=needYear?'flex':'none';
+  // controls
+  const C=[];
+  if(S.phase==='idle') C.push(['▶  Play','pri',draw]);
+  else if(S.phase==='revealed'){
+    C.push(['⏭  Następna runda','pri',nextRound]);
+  } else {
+    C.push([S.playing?'⏸  Pauza':'▶  Play','',togglePlay],['⏹  Stop','',stop]);
+  }
+  $('#ctrl').innerHTML='';
+  const VAR={pri:'btn btn-default',ghost:'btn btn-ghost btn-sm','':'btn btn-outline'};
+  C.forEach(([t,c,fn])=>{const b=document.createElement('button');b.textContent=t;
+    b.className=VAR[c||'']||'btn btn-outline';b.onclick=fn;$('#ctrl').append(b);});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-sync]'); if(!b) return;
+  if(S.phase!=='idle'){say('Synchronizuj między rundami.','bad');return;}
+  S.idx=Math.max(0,Math.min(S.deck.length-1,S.idx+ +b.dataset.sync)); say(''); render();
+});
+$('#yrok').onclick=()=>{
+  const y=parseInt($('#yrin').value,10);
+  if(!y||y<1850||y>2100){say('Podaj rok jako cztery cyfry.','bad');return;}
+  if(S.current){S.current.year=y; $('#yrin').value=''; say('Rok ustawiony. '+S.players[S.turn].name+' wskazuje miejsce.'); render();}
+};
+document.addEventListener('change',e=>{
+  if(e.target.name==='src') $('#deckgrp').style.opacity=e.target.value==='spotify'?'.45':'1';
+});
+function say(t,cls){const m=$('#msg');m.textContent=t||'';m.className='msg'+(cls?' '+cls:'');}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+</script>
+</body>
+</html>
