@@ -576,6 +576,19 @@ function chipSVG(hue){
 
 
 /* ---------- Spotify: plansza jako pilot ---------- */
+const APPVER='20261226-2214';
+(async function(){
+  try{
+    if(!/^https?:/.test(location.protocol)) return;
+    const t=await fetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'}).then(r=>r.text());
+    const m=/const APPVER='([^']+)'/.exec(t);
+    if(m&&m[1]!==APPVER){
+      if(sessionStorage.getItem('stol:upd')===m[1]) return;
+      sessionStorage.setItem('stol:upd',m[1]);
+      location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+    } else { try{ sessionStorage.removeItem('stol:upd'); }catch(e){} }
+  }catch(e){}
+})();
 const SP={cid:'',tok:null,exp:0,dev:localStorage.getItem('stol:dev')||null,devname:localStorage.getItem('stol:devname')||''};
 const SPRU=()=>location.origin+location.pathname;
 function b64url(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))
