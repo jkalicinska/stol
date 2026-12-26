@@ -24,7 +24,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--background);color:var(--foreground);
-  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;
   -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 :focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent)}
@@ -127,7 +127,7 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 .seat[data-pos="left"] .tcard .t,.seat[data-pos="right"] .tcard .t{display:none}
 
 .seat-head{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-.pname{font-weight:500;font-size:14px;letter-spacing:-.01em;white-space:nowrap;
+.pname{font-weight:600;font-size:16px;letter-spacing:-.01em;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;max-width:32%}
 .pav{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
   border:1px solid var(--border);background:var(--secondary)}
@@ -142,11 +142,11 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 .chips.tight .chip{margin-left:-15px}
 .chips.tight .chip:first-child{margin-left:0}
 .chips .chip+.chip{margin-left:-9px}
-.ccount{font-size:17px;font-weight:600;margin-left:5px;font-variant-numeric:tabular-nums;min-width:1ch}
+.ccount{font-size:19px;font-weight:600;margin-left:5px;font-variant-numeric:tabular-nums;min-width:1ch}
 .tokbtns{display:flex;gap:4px}
-.score{margin-left:auto;font-size:12px;color:var(--muted-foreground);white-space:nowrap;
+.score{margin-left:auto;font-size:13px;color:var(--muted-foreground);white-space:nowrap;
   font-variant-numeric:tabular-nums}
-.score b{font-size:14px;font-weight:600;color:var(--foreground)}
+.score b{font-size:16px;font-weight:600;color:var(--foreground)}
 
 .tl{flex:1 1 auto;display:flex;align-items:stretch;min-height:0}
 .slot{flex:0 0 var(--slotw);border-radius:var(--radius-sm);margin:2px 1px;transition:.15s;position:relative}
@@ -177,8 +177,8 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 .ghost.gchip{background:none;border:none;box-shadow:none}
 .ghost.gchip svg{width:100%;height:100%;display:block}
 .okbtn{margin-left:6px}
-.tcard .y{font-weight:600;font-size:clamp(10px,1.65vh,15px);line-height:1;font-variant-numeric:tabular-nums}
-.tcard .t{font-size:8.5px;color:oklch(0.556 0 0);line-height:1.15;text-align:center;margin-top:2px;
+.tcard .y{font-weight:700;font-size:clamp(11px,1.9vh,17px);line-height:1;font-variant-numeric:tabular-nums}
+.tcard .t{font-size:9.5px;color:oklch(0.556 0 0);line-height:1.15;text-align:center;margin-top:2px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ---------- ŚRODEK ---------- */
@@ -220,16 +220,21 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .fr .ti{font-size:clamp(11px,1.7vh,15px);font-weight:500;line-height:1.25}
 .fr .ar{font-size:clamp(10px,1.5vh,13px);color:oklch(0.556 0 0)}
-.turn{font-size:14px;color:var(--muted-foreground);display:flex;align-items:center;gap:8px;
+.turn{font-size:17px;color:var(--muted-foreground);display:flex;align-items:center;gap:8px;
   padding:6px 13px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
 .turn b{color:var(--foreground);font-weight:600}
 .turn .pav{width:22px;height:22px}
 .turn .pav svg{width:13px;height:13px}
+.steps{display:flex;align-items:center;gap:0;font-size:12px;color:var(--muted-foreground)}
+.steps i{font-style:normal;padding:4px 9px;border-radius:999px;white-space:nowrap;transition:.2s}
+.steps i.now{background:var(--primary);color:var(--primary-foreground);font-weight:600}
+.steps i.done{color:oklch(0.52 0 0)}
+.steps s{width:10px;height:1px;background:var(--border);display:inline-block}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.msg{font-size:12.5px;text-align:center;line-height:1.5;max-width:32ch;
+.msg{font-size:14px;text-align:center;line-height:1.5;max-width:32ch;
   color:var(--muted-foreground);min-height:1.2em;white-space:pre-line}
 .msg.ok{color:var(--ok)} .msg.bad{color:var(--destructive)}
-.pile{font-size:12px;color:var(--muted-foreground);display:flex;align-items:center;gap:7px}
+.pile{font-size:13px;color:var(--muted-foreground);display:flex;align-items:center;gap:7px}
 
 .ovl{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:6vw;
   background:color-mix(in oklch,var(--background) 72%,transparent);backdrop-filter:blur(5px)}
@@ -238,6 +243,24 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   border-radius:var(--radius-xl);padding:22px;box-shadow:0 20px 50px #000a}
 .dlg h3{margin:0 0 5px;font-size:18px;font-weight:600;letter-spacing:-.02em}
 .dlg p{margin:0 0 18px;font-size:13.5px;color:var(--muted-foreground)}
+.turndlg{width:auto;min-width:300px;text-align:center;padding:26px 34px}
+.turndlg .pav{width:54px;height:54px;margin:0 auto 12px}
+.turndlg .pav svg{width:30px;height:30px}
+.turndlg .lbl{font-size:13px;color:var(--muted-foreground);letter-spacing:.08em;text-transform:uppercase}
+.turndlg .nm{font-size:30px;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+.revdlg{width:min(460px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.revcard{width:200px;padding:20px 14px;border-radius:var(--radius-xl);
+  background:oklch(0.985 0 0);color:oklch(0.205 0 0);box-shadow:0 14px 40px #000a}
+.revcard .yr{font-size:64px;font-weight:700;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.revcard .ti{font-size:16px;font-weight:600;margin-top:10px;line-height:1.25}
+.revcard .ar{font-size:14px;color:oklch(0.52 0 0);margin-top:2px}
+.revverdict{font-size:17px;line-height:1.45}
+.revverdict .big{font-size:21px;font-weight:600;display:block;margin-bottom:6px}
+.revverdict.ok .big{color:var(--ok)} .revverdict.bad .big{color:var(--destructive)}
+.revverdict .who{display:inline-flex;align-items:center;gap:8px;margin-top:10px;
+  padding:7px 14px;border:1px solid var(--border);border-radius:999px;font-size:15px}
+.revverdict .who .pav{width:26px;height:26px}
+.revverdict .who .pav svg{width:15px;height:15px}
 .wholist{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .whob{flex:1 1 130px;display:flex;align-items:center;gap:10px;padding:11px;
   border:1px solid var(--border);border-radius:var(--radius-lg);background:transparent;transition:.12s}
@@ -374,6 +397,7 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
       </div>
     </div>
     
+    <div class="steps" id="steps"></div>
     <div class="ctrl" id="ctrl"></div>
     <div class="msg" id="msg"></div>
     <div id="yrbox" style="display:none;gap:6px;align-items:center">
@@ -392,6 +416,14 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
     <button id="whoRand" class="btn btn-outline">Losuj</button>
   </div>
 </div>
+
+<div id="turnpop" class="ovl"><div class="dlg turndlg" id="turnpopc"></div></div>
+
+<div id="revpop" class="ovl"><div class="dlg revdlg">
+  <div class="revcard" id="revcard"></div>
+  <div class="revverdict" id="revverdict"></div>
+  <button id="revnext" class="btn btn-default" style="height:44px;font-size:16px">Następna runda</button>
+</div></div>
 
 <div id="over">
   <div>
@@ -796,7 +828,7 @@ function showWho(){
 function setStart(i){
   S.turn=i; $('#who').classList.remove('on');
   say(S.players[i].name+' zaczyna. Dotknij karty albo naciśnij Play.');
-  render();
+  render(); turnPop(i);
 }
 $('#whoList').addEventListener('click',e=>{
   const b=e.target.closest('[data-who]'); if(b) setStart(+b.dataset.who);
@@ -869,13 +901,13 @@ function reveal(){
     m.push('✗ '+p.name+' spudłowała. Nikt nie obstawił poprawnie — karta przepada.');
   }
   S.outcome.returned.forEach(i=>{ if(S.pile>0){S.players[i].tokens++; S.pile--;} });
-  say(m.join('\n'),ok?'ok':'bad'); render();
+  say(m.join('\n'),ok?'ok':'bad'); render(); revealPop();
 }
 function nextRound(){
   const winner=S.players.find(x=>x.tl.length>=S.target);
   if(winner){ winner.won=true; finish(); return; }
   S.current=null; S.place=null; S.bets=[]; S.queue=[]; S.outcome=null; S.fresh=null; S.playing=false;
-  S.turn=nextTurn(); S.phase='idle';
+  S.turn=nextTurn(); S.phase='idle'; turnPop(S.turn);
   $('#deck').classList.remove('flipped'); say(''); render();
 }
 function finish(){
@@ -1001,6 +1033,35 @@ function dropOut(){
   say(S.players[i].name+' rezygnuje.'+(nx!==null?' Teraz '+S.players[nx].name+'.':''));
   render();
 }
+
+/* ---------- okna zwracające uwagę stołu ---------- */
+let TURNT=null;
+function turnPop(i){
+  const p=S.players[i];
+  $('#turnpopc').innerHTML='<span class="pav">'+avSVG(p.av||{a:0,h:i%8})+'</span>'+
+    '<div class="lbl">teraz gra</div><div class="nm">'+esc(p.name)+'</div>';
+  $('#turnpop').classList.add('on');
+  clearTimeout(TURNT); TURNT=setTimeout(()=>$('#turnpop').classList.remove('on'),1900);
+}
+$('#turnpop').onclick=()=>{ clearTimeout(TURNT); $('#turnpop').classList.remove('on'); };
+function revealPop(){
+  const c=S.current, o=S.outcome||{};
+  $('#revcard').innerHTML='<div class="yr">'+c.year+'</div><div class="ti">'+esc(c.title)+
+    '</div><div class="ar">'+esc(c.artist)+'</div>';
+  const w=(o.winner!=null)?S.players[o.winner]:null;
+  let h='<span class="big">'+(o.ok?'Trafione':'Pudło')+'</span>';
+  if(o.ok) h+=S.players[S.turn].name+' położyła kartę dobrze.';
+  else if(w) h+='Kartę przejmuje osoba, która obstawiła.';
+  else h+='Nikt nie trafił — karta przepada.';
+  if(w) h+='<div class="who"><span class="pav">'+avSVG(w.av||{a:0,h:0})+'</span>'+esc(w.name)+
+           ' &nbsp;+1 karta</div>';
+  if((o.returned||[]).length) h+='<div style="font-size:14px;color:var(--muted-foreground);margin-top:10px">'+
+    'Żeton wraca do: '+o.returned.map(i=>esc(S.players[i].name)).join(', ')+' — to miejsce też było poprawne.</div>';
+  const v=$('#revverdict'); v.innerHTML=h; v.className='revverdict '+(o.ok?'ok':'bad');
+  $('#revpop').classList.add('on');
+}
+$('#revnext').onclick=()=>{ $('#revpop').classList.remove('on'); nextRound(); };
+
 /* ---------- render ---------- */
 function render(){
   S.players.forEach((p,i)=>{
@@ -1072,6 +1133,11 @@ function render(){
     f.querySelector('.ar').textContent=S.current.artist+(S.current.src?'  ·  '+S.current.src:'');
   }
   $('#pile').innerHTML=`<i class="chip on">`+chipSVG()+`</i> bank: ${S.pile} żetonów · `+(S.src==='spotify'?'źródło: Spotify':`talia: ${S.deck.length} kart`)+(S.albumYears?` · <span style="color:var(--gold)">lata z albumów — sprawdź składanki</span>`:'');
+  const KROKI=['Play','Połóż kartę','Gotowe','Odwróć'];
+  const teraz={idle:0,placing:1,placed:2,betting:3,revealed:4}[S.phase];
+  $('#steps').innerHTML=(S.phase==='setup'||S.phase==='over')?'':
+    KROKI.map((k,n)=>'<i class="'+(teraz===n?'now':(teraz>n?'done':''))+'">'+k+'</i>')
+         .join('<s></s>');
   const inOrd=S.inorder&&S.src!=='spotify';
   $('#trk').style.display=inOrd?'flex':'none';
 
