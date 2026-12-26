@@ -288,7 +288,9 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   padding:6px 13px;border:1px solid var(--border);border-radius:999px;color:var(--foreground);font-size:14px}
 .zoommeta .own .pav{width:24px;height:24px}
 .zoommeta .own .pav svg{width:14px;height:14px}
-.tcard:not(.ghostslot):not(.down){cursor:zoom-in}
+.tcard:not(.ghostslot):not(.down){cursor:zoom-in;-webkit-touch-callout:none;user-select:none}
+.tcard.holding{transition:transform .48s ease,box-shadow .48s ease;transform:scale(1.07);
+  box-shadow:0 0 0 2px var(--ring),0 8px 22px rgba(0,0,0,.5);z-index:40}
 .turndlg{width:auto;min-width:300px;text-align:center;padding:26px 34px}
 .turndlg .pav{width:54px;height:54px;margin:0 auto 12px}
 .turndlg .pav svg{width:30px;height:30px}
@@ -1259,18 +1261,37 @@ function zoomCard(c){
 }
 $('#zoomclose').onclick=()=>$('#zoompop').classList.remove('on');
 $('#zoompop').addEventListener('click',e=>{ if(e.target===$('#zoompop')) $('#zoompop').classList.remove('on'); });
-let TAPT=0, TAPEL=null;
-document.addEventListener('click',e=>{
+let HOLD=null, HOLDXY=null, HELD=false;
+function cardAt(el){
+  const seat=el.closest('.seat'); if(!seat) return null;
+  const i=+seat.dataset.i;
+  const n=[...seat.querySelectorAll('.tcard:not(.ghostslot):not(.down)')].indexOf(el);
+  return (S.players[i]&&S.players[i].tl[n])||null;
+}
+function cancelHold(){ if(HOLD){ clearTimeout(HOLD); HOLD=null; } HOLDXY=null; }
+document.addEventListener('pointerdown',e=>{
   const el=e.target.closest('.tcard');
   if(!el||el.classList.contains('ghostslot')||el.classList.contains('down')) return;
-  const now=Date.now();
-  if(TAPEL===el&&now-TAPT<380){ TAPT=0; TAPEL=null;
-    const seat=el.closest('.seat'); if(!seat) return;
-    const i=+seat.dataset.i;
-    const n=[...seat.querySelectorAll('.tcard:not(.ghostslot):not(.down)')].indexOf(el);
-    zoomCard(S.players[i].tl[n]);
-  } else { TAPT=now; TAPEL=el; }
-});
+  HELD=false; HOLDXY={x:e.clientX,y:e.clientY};
+  el.classList.add('holding');
+  HOLD=setTimeout(()=>{
+    HOLD=null; HELD=true; el.classList.remove('holding');
+    const c=cardAt(el); if(c) zoomCard(c);
+  },480);
+},{passive:true,capture:true});
+document.addEventListener('pointermove',e=>{
+  if(!HOLDXY) return;
+  if(Math.abs(e.clientX-HOLDXY.x)>10||Math.abs(e.clientY-HOLDXY.y)>10){
+    document.querySelectorAll('.tcard.holding').forEach(x=>x.classList.remove('holding'));
+    cancelHold();
+  }
+},{passive:true,capture:true});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,()=>{
+  document.querySelectorAll('.tcard.holding').forEach(x=>x.classList.remove('holding'));
+  cancelHold();
+},{passive:true,capture:true}));
+document.addEventListener('click',e=>{ if(HELD){ HELD=false; e.stopPropagation(); e.preventDefault(); } },true);
+document.addEventListener('contextmenu',e=>{ if(e.target.closest('.tcard')) e.preventDefault(); });
 
 /* ---------- render ---------- */
 function render(){
