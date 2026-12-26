@@ -243,6 +243,30 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   border-radius:var(--radius-xl);padding:22px;box-shadow:0 20px 50px #000a}
 .dlg h3{margin:0 0 5px;font-size:18px;font-weight:600;letter-spacing:-.02em}
 .dlg p{margin:0 0 18px;font-size:13.5px;color:var(--muted-foreground)}
+.menubtn{position:fixed;top:12px;left:12px;z-index:40;width:40px;height:40px;
+  border-radius:var(--radius-md);background:var(--card);border:1px solid var(--border);
+  color:var(--muted-foreground);font-size:18px;line-height:1;display:none;place-items:center}
+#table.on ~ .menubtn, body.playing .menubtn{display:grid}
+.menubtn:active{background:var(--accent);color:var(--foreground)}
+.menudlg{width:min(420px,100%)}
+.menulist{display:flex;flex-direction:column;gap:8px}
+.menulist button{text-align:left;padding:13px 15px;border-radius:var(--radius-lg);
+  border:1px solid var(--border);background:transparent;font-size:15px;font-weight:500}
+.menulist button:active{background:var(--accent)}
+.rankdlg{width:min(520px,100%)}
+.ranktab{display:flex;gap:8px;margin-bottom:14px}
+.ranktab button{padding:7px 13px;border-radius:999px;border:1px solid var(--border);
+  background:transparent;font-size:13.5px}
+.ranktab button.on{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
+.rankrow{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid var(--border)}
+.rankrow:last-child{border-bottom:0}
+.rankrow .pos{width:22px;font-size:14px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.rankrow .pav{width:30px;height:30px}
+.rankrow .pav svg{width:17px;height:17px}
+.rankrow .nm{font-size:15px;font-weight:500;flex:1}
+.rankrow .pt{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.rankrow .sub{font-size:12.5px;color:var(--muted-foreground);margin-left:8px;font-weight:400}
+.rankempty{font-size:14px;color:var(--muted-foreground);padding:8px 0}
 .turndlg{width:auto;min-width:300px;text-align:center;padding:26px 34px}
 .turndlg .pav{width:54px;height:54px;margin:0 auto 12px}
 .turndlg .pav svg{width:30px;height:30px}
@@ -416,6 +440,26 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
     <button id="whoRand" class="btn btn-outline">Losuj</button>
   </div>
 </div>
+
+<button id="menubtn" class="menubtn" aria-label="Menu">☰</button>
+
+<div id="menu" class="ovl"><div class="dlg menudlg">
+  <h3>Menu</h3>
+  <p id="menuinfo"></p>
+  <div class="menulist">
+    <button data-m="save">Zapisz stan rozgrywki</button>
+    <button data-m="load">Wczytaj ostatni zapis</button>
+    <button data-m="rank">Ranking</button>
+    <button data-m="new">Nowa gra</button>
+  </div>
+  <button data-m="close" class="btn btn-ghost btn-sm" style="margin-top:14px">Zamknij</button>
+</div></div>
+
+<div id="rankpop" class="ovl"><div class="dlg rankdlg">
+  <h3>Ranking</h3>
+  <div id="rankbody"></div>
+  <button id="rankclose" class="btn btn-outline btn-sm" style="margin-top:16px">Zamknij</button>
+</div></div>
 
 <div id="turnpop" class="ovl"><div class="dlg turndlg" id="turnpopc"></div></div>
 
@@ -654,7 +698,7 @@ $('#start').onclick=()=>{
   // stół startuje pusty — nikt nie ma żadnej karty
   document.documentElement.style.setProperty('--tgt',S.target);
   if(S.deck.some(d=>d.fromAlbum)) S.albumYears=true;
-  S.phase='idle'; $('#setup').style.display='none'; $('#table').classList.add('on');
+  S.phase='idle'; $('#setup').style.display='none'; $('#table').classList.add('on'); document.body.classList.add('playing');
   buildSeats(); render(); showWho();
 };
 
@@ -907,11 +951,11 @@ function nextRound(){
   const winner=S.players.find(x=>x.tl.length>=S.target);
   if(winner){ winner.won=true; finish(); return; }
   S.current=null; S.place=null; S.bets=[]; S.queue=[]; S.outcome=null; S.fresh=null; S.playing=false;
-  S.turn=nextTurn(); S.phase='idle'; turnPop(S.turn);
+  S.turn=nextTurn(); S.phase='idle'; turnPop(S.turn); saveGame(true);
   $('#deck').classList.remove('flipped'); say(''); render();
 }
 function finish(){
-  S.phase='over';
+  S.phase='over'; pushHistory();
   const r=S.players.map(p=>({n:p.name,pts:p.tl.length+p.tokens*0.5+(p.won?5:0),c:p.tl.length,t:p.tokens,w:p.won}))
     .sort((a,b)=>b.pts-a.pts);
   $('#rank').innerHTML=r.map(x=>`<li><b>${esc(x.n)}</b> — ${x.pts} pkt
@@ -1061,6 +1105,94 @@ function revealPop(){
   $('#revpop').classList.add('on');
 }
 $('#revnext').onclick=()=>{ $('#revpop').classList.remove('on'); nextRound(); };
+
+
+/* ---------- menu, zapis stanu, ranking ---------- */
+const SAVEKEY='stol:save', HISTKEY='stol:history';
+function pts(p){ return p.tl.length + p.tokens*0.5 + (p.won?5:0); }
+function snapshot(){
+  return {t:Date.now(), gid:window.GID||'', target:S.target, pile:S.pile, turn:S.turn,
+    idx:S.idx, inorder:S.inorder, src:S.src, deck:S.deck,
+    players:S.players.map(p=>({name:p.name,tokens:p.tokens,tl:p.tl,won:p.won,av:p.av}))};
+}
+function saveGame(quiet){
+  if(S.phase==='setup'){ if(!quiet) menuInfo('Gra jeszcze się nie zaczęła.'); return false; }
+  try{ localStorage.setItem(SAVEKEY, JSON.stringify(snapshot()));
+       if(!quiet) menuInfo('Zapisane. Możesz zamknąć kartę i wrócić później.');
+       return true; }
+  catch(e){ if(!quiet) menuInfo('Nie udało się zapisać: '+e.message); return false; }
+}
+function loadGame(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(SAVEKEY)||'null'); }catch(e){}
+  if(!d){ menuInfo('Nie ma żadnego zapisu.'); return; }
+  S.target=d.target; S.pile=d.pile; S.turn=d.turn; S.idx=d.idx;
+  S.inorder=d.inorder; S.src=d.src; S.deck=d.deck;
+  S.players=d.players.map(p=>({name:p.name,tokens:p.tokens,tl:p.tl||[],won:!!p.won,av:p.av}));
+  // wracamy na początek przerwanej rundy, nie w jej środek
+  S.current=null; S.place=null; S.bets=[]; S.queue=[]; S.outcome=null; S.fresh=null; S.playing=false;
+  S.phase='idle';
+  document.documentElement.style.setProperty('--tgt',S.target);
+  $('#setup').style.display='none'; $('#table').classList.add('on'); document.body.classList.add('playing'); document.body.classList.add('playing');
+  buildSeats(); render(); closeMenu();
+  const kiedy=new Date(d.t).toLocaleString('pl-PL',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});
+  say('Wczytano zapis z '+kiedy+'. Wracamy na początek rundy — kolej: '+S.players[S.turn].name+'.');
+  turnPop(S.turn);
+}
+function pushHistory(){
+  let h=[]; try{ h=JSON.parse(localStorage.getItem(HISTKEY)||'[]'); }catch(e){}
+  h.push({t:Date.now(), gid:window.GID||'',
+    wyniki:S.players.map(p=>({name:p.name, pkt:pts(p), kart:p.tl.length, won:!!p.won}))});
+  try{ localStorage.setItem(HISTKEY, JSON.stringify(h.slice(-60))); }catch(e){}
+}
+let RANKTAB='teraz';
+function rankBody(){
+  const b=$('#rankbody');
+  const tabs='<div class="ranktab">'+
+    '<button data-rt="teraz" class="'+(RANKTAB==='teraz'?'on':'')+'">Ta partia</button>'+
+    '<button data-rt="all" class="'+(RANKTAB==='all'?'on':'')+'">Wszystkie partie</button></div>';
+  let body='';
+  if(RANKTAB==='teraz'){
+    if(!S.players.length) body='<div class="rankempty">Gra się jeszcze nie zaczęła.</div>';
+    else body=S.players.map((p,i)=>({p:p,i:i,v:pts(p)})).sort((a,b2)=>b2.v-a.v)
+      .map((x,n)=>'<div class="rankrow"><span class="pos">'+(n+1)+'</span>'+
+        '<span class="pav">'+avSVG(x.p.av||{a:0,h:x.i%8})+'</span>'+
+        '<span class="nm">'+esc(x.p.name)+'</span>'+
+        '<span class="pt">'+x.v+'<span class="sub">pkt · '+x.p.tl.length+' kart · '+x.p.tokens+' żet.</span></span></div>').join('');
+  } else {
+    let h=[]; try{ h=JSON.parse(localStorage.getItem(HISTKEY)||'[]'); }catch(e){}
+    if(!h.length) body='<div class="rankempty">Żadna partia nie została jeszcze dokończona.</div>';
+    else{
+      const sum={};
+      h.forEach(g=>g.wyniki.forEach(w=>{ const k=w.name||'?';
+        sum[k]=sum[k]||{pkt:0,wyg:0,partie:0}; sum[k].pkt+=w.pkt; sum[k].partie++; if(w.won) sum[k].wyg++; }));
+      body='<div class="rankempty" style="padding-bottom:10px">Po '+h.length+' '+
+        (h.length===1?'partii':'partiach')+':</div>'+
+        Object.keys(sum).map(k=>({k:k,v:sum[k]})).sort((a,b2)=>b2.v.wyg-a.v.wyg||b2.v.pkt-a.v.pkt)
+        .map((x,n)=>'<div class="rankrow"><span class="pos">'+(n+1)+'</span>'+
+          '<span class="nm">'+esc(x.k)+'</span>'+
+          '<span class="pt">'+x.v.wyg+'<span class="sub">wygranych · '+x.v.pkt+' pkt w '+x.v.partie+' partiach</span></span></div>').join('');
+    }
+  }
+  b.innerHTML=tabs+body;
+}
+function menuInfo(t){ $('#menuinfo').textContent=t||''; }
+function closeMenu(){ $('#menu').classList.remove('on'); }
+$('#menubtn').onclick=()=>{ menuInfo(''); $('#menu').classList.add('on'); };
+$('#menu').addEventListener('click',e=>{
+  if(e.target===$('#menu')){ closeMenu(); return; }
+  const b=e.target.closest('[data-m]'); if(!b) return;
+  const m=b.dataset.m;
+  if(m==='save') saveGame();
+  else if(m==='load') loadGame();
+  else if(m==='rank'){ closeMenu(); RANKTAB='teraz'; rankBody(); $('#rankpop').classList.add('on'); }
+  else if(m==='new'){ if(saveGame(true)) location.reload(); else location.reload(); }
+  else closeMenu();
+});
+$('#rankpop').addEventListener('click',e=>{
+  if(e.target===$('#rankpop')){ $('#rankpop').classList.remove('on'); return; }
+  const t=e.target.closest('[data-rt]'); if(t){ RANKTAB=t.dataset.rt; rankBody(); }
+});
+$('#rankclose').onclick=()=>$('#rankpop').classList.remove('on');
 
 /* ---------- render ---------- */
 function render(){
