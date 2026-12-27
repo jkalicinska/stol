@@ -102,7 +102,7 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 #table{position:fixed;inset:0;display:none;background:var(--background)}
 #table.on{display:block}
 
-.seat{position:absolute;display:flex;flex-direction:column;gap:7px;padding:11px 13px;
+.seat{position:absolute;transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1),width .5s cubic-bezier(.4,0,.2,1),height .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;gap:7px;padding:11px 13px;
   border-radius:var(--radius-xl);background:var(--card);border:1px solid var(--border);transition:.2s}
 .seat.active{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 28%,transparent)}
 .seat.dim{opacity:1}
@@ -499,6 +499,7 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
   <div class="menulist">
     <button data-m="save">Zapisz stan rozgrywki</button>
     <button data-m="load">Wczytaj ostatni zapis</button>
+    <button data-m="desk">Układ</button>
     <button data-m="sp">Połącz ze Spotify</button>
     <button data-m="dev">Głośnik / urządzenie</button>
     <button data-m="rank">Ranking</button>
@@ -545,6 +546,26 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;height:16px;accent
 const $=s=>document.querySelector(s), POS=['bottom','top','left','right'];
 /* zgodnie ze wskazówkami zegara wokół stołu: 12 → 3 → 6 → 9 */
 const CW=['top','right','bottom','left'];
+// kolejność miejsc zgodna ze wskazówkami zegara, licząc od dołu
+const SEATSEQ=['bottom','left','top','right'];
+S_desk_default=null;
+function deskMode(){
+  if(S.desk===undefined||S.desk===null){
+    let z=null; try{ z=localStorage.getItem('stol:desk'); }catch(e){}
+    S.desk = z!==null ? z==='1'
+           : !(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+  }
+  return S.desk;
+}
+function setDesk(v){ S.desk=!!v; try{ localStorage.setItem('stol:desk',v?'1':'0'); }catch(e){} render(); }
+// w trybie pulpitu aktywny gracz siedzi na dole, reszta przesuwa się zgodnie z zegarem
+function seatOf(i){
+  if(!deskMode()) return POS[i];
+  const o=turnOrder(), n=o.length;
+  const k=o.indexOf(S.turn), m=o.indexOf(i);
+  if(k<0||m<0) return POS[i];
+  return SEATSEQ[((m-k)%n+n)%n];
+}
 function turnOrder(){
   return S.players.map((_,i)=>i).sort((a,b)=>CW.indexOf(POS[a])-CW.indexOf(POS[b]));
 }
@@ -576,7 +597,7 @@ function chipSVG(hue){
 
 
 /* ---------- Spotify: plansza jako pilot ---------- */
-const APPVER='20261227-1626';
+const APPVER='20261227-1634';
 (async function(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -918,7 +939,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;
 /* ---------- seats ---------- */
 function buildSeats(){
   $('#seats').innerHTML=S.players.map((p,i)=>`
-    <div class="seat" data-pos="${POS[i]}" data-i="${i}">
+    <div class="seat" data-pos="${seatOf(i)}" data-i="${i}">
       <div class="seat-head">
         <span class="pav">${avSVG(p.av||{a:0,h:i%8})}</span>
         <span class="pname">${esc(p.name)}</span>
@@ -1368,19 +1389,25 @@ function rankBody(){
 }
 function menuInfo(t){ $('#menuinfo').textContent=t||''; }
 function closeMenu(){ $('#menu').classList.remove('on'); }
+function deskMenuLabel(){
+  const b=document.querySelector('#menu [data-m="desk"]'); if(!b) return;
+  b.textContent = deskMode() ? 'Układ: pulpit (aktywny na dole)' : 'Układ: stół (stałe miejsca)';
+}
 function spMenuLabel(){
   const b=document.querySelector('#menu [data-m="sp"]'); if(!b) return;
   b.textContent = spOK() ? 'Spotify: połączone — połącz ponownie'
                 : (spKnown() ? 'Spotify: odnów połączenie' : 'Połącz ze Spotify');
 }
-$('#menubtn').onclick=()=>{ menuInfo(''); spMenuLabel(); $('#menu').classList.add('on'); };
+$('#menubtn').onclick=()=>{ menuInfo(''); spMenuLabel(); deskMenuLabel(); $('#menu').classList.add('on'); };
 $('#menu').addEventListener('click',e=>{
   if(e.target===$('#menu')){ closeMenu(); return; }
   const b=e.target.closest('[data-m]'); if(!b) return;
   const m=b.dataset.m;
   if(m==='save') saveGame();
   else if(m==='load') loadGame();
-  else if(m==='sp'){ closeMenu(); spConnect(); }
+  else if(m==='desk'){ setDesk(!deskMode()); closeMenu();
+    say(deskMode()? 'Układ pulpitowy: aktywny gracz zawsze na dole, pozostali przesuwają się zgodnie ze wskazówkami zegara.'
+                  : 'Układ stołowy: każdy ma swoje stałe miejsce przy krawędzi.','ok'); }
   else if(m==='dev'){ closeMenu(); $('#devpop').classList.add('on'); devBody(); }
   else if(m==='rank'){ closeMenu(); RANKTAB='teraz'; rankBody(); $('#rankpop').classList.add('on'); }
   else if(m==='new'){ if(saveGame(true)) location.reload(); else location.reload(); }
@@ -1452,6 +1479,11 @@ document.addEventListener('contextmenu',e=>{ if(e.target.closest('.tcard')) e.pr
 
 /* ---------- render ---------- */
 function render(){
+  // miejsca przy stole mogą się przesuwać wraz z kolejką (tryb pulpitu)
+  document.querySelectorAll('#seats .seat').forEach(el=>{
+    const poz=seatOf(+el.dataset.i);
+    if(el.dataset.pos!==poz) el.dataset.pos=poz;
+  });
   S.players.forEach((p,i)=>{
     const act=(i===S.turn&&S.phase!=='idle'&&S.phase!=='setup');
     const seat=document.querySelector(`.seat[data-i="${i}"]`);
