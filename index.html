@@ -576,7 +576,7 @@ function chipSVG(hue){
 
 
 /* ---------- Spotify: plansza jako pilot ---------- */
-const APPVER='20261227-1616';
+const APPVER='20261227-1626';
 (async function(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -1413,7 +1413,7 @@ function zoomCard(c){
 }
 $('#zoomclose').onclick=()=>$('#zoompop').classList.remove('on');
 $('#zoompop').addEventListener('click',e=>{ if(e.target===$('#zoompop')) $('#zoompop').classList.remove('on'); });
-let HOLD=null, HOLDXY=null, HELD=false;
+let HOLD=null, HOLDXY=null, HELD=false, HELDAT=0;
 function cardAt(el){
   const seat=el.closest('.seat'); if(!seat) return null;
   const i=+seat.dataset.i;
@@ -1424,10 +1424,10 @@ function cancelHold(){ if(HOLD){ clearTimeout(HOLD); HOLD=null; } HOLDXY=null; }
 document.addEventListener('pointerdown',e=>{
   const el=e.target.closest('.tcard');
   if(!el||el.classList.contains('ghostslot')||el.classList.contains('down')) return;
-  HELD=false; HOLDXY={x:e.clientX,y:e.clientY};
+  HELD=false; HELDAT=0; HOLDXY={x:e.clientX,y:e.clientY};
   el.classList.add('holding');
   HOLD=setTimeout(()=>{
-    HOLD=null; HELD=true; el.classList.remove('holding');
+    HOLD=null; HELD=true; HELDAT=Date.now(); el.classList.remove('holding');
     const c=cardAt(el); if(c) zoomCard(c);
   },480);
 },{passive:true,capture:true});
@@ -1442,7 +1442,12 @@ document.addEventListener('pointermove',e=>{
   document.querySelectorAll('.tcard.holding').forEach(x=>x.classList.remove('holding'));
   cancelHold();
 },{passive:true,capture:true}));
-document.addEventListener('click',e=>{ if(HELD){ HELD=false; e.stopPropagation(); e.preventDefault(); } },true);
+document.addEventListener('click',e=>{
+  if(!HELD) return;
+  HELD=false;
+  if(Date.now()-HELDAT>700) return;          // stare przytrzymanie nie może pożreć późniejszego dotknięcia
+  e.stopPropagation(); e.preventDefault();
+},true);
 document.addEventListener('contextmenu',e=>{ if(e.target.closest('.tcard')) e.preventDefault(); });
 
 /* ---------- render ---------- */
