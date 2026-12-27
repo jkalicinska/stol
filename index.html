@@ -576,7 +576,7 @@ function chipSVG(hue){
 
 
 /* ---------- Spotify: plansza jako pilot ---------- */
-const APPVER='20261226-2223';
+const APPVER='20261227-1616';
 (async function(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -697,9 +697,24 @@ async function spFindUri(card){
   }
   throw new Error('Spotify nie znalazł: '+card.title+(card.artist?' — '+card.artist:''));
 }
+async function spPickDevice(){
+  const ds=await spDevices();
+  if(!ds.length) throw new Error('Spotify nie widzi żadnego urządzenia — włącz aplikację Spotify i puść cokolwiek na sekundę');
+  const d = (SP.devname && ds.find(x=>x.name===SP.devname)) || ds.find(x=>x.is_active) || ds[0];
+  await spUse(d.id,d.name);
+  return d;
+}
+function spStaleDevice(e){ return /device not found|no active device|nie widzi aktywnego/i.test(e&&e.message||''); }
 async function spPlayCard(card){
   const uri=await spFindUri(card);
-  await spCall(spQ('/me/player/play'),'PUT',{uris:[uri],position_ms:0});
+  try{
+    await spCall(spQ('/me/player/play'),'PUT',{uris:[uri],position_ms:0});
+  }catch(e){
+    if(!spStaleDevice(e)) throw e;
+    const d=await spPickDevice();                       // identyfikatory urządzeń wygasają — szukamy po nazwie
+    await spCall(spQ('/me/player/play'),'PUT',{uris:[uri],position_ms:0});
+    say('Wznowiłem połączenie z urządzeniem: '+d.name,'ok');
+  }
   card.started=true;
 }
 async function spDevices(){ const d=await spCall('/me/player/devices'); return (d&&d.devices)||[]; }
